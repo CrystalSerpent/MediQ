@@ -1,0 +1,16 @@
+/* ---------- Footer ---------- */
+.site-footer { padding: 48px 0 40px; color: var(--text-primary); }
+.site-footer__inner { display: grid; gap: 28px; }
+.site-footer__brand p { margin: 12px 0 0; color: var(--text-secondary); }
+.site-footer__nav ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.site-footer__nav a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+.site-footer__meta { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .site-footer__nav a:hover { color: var(--primary); }
+}
+
+@media (min-width: 900px) {
+  .site-footer__inner { grid-template-columns: 1.3fr 1fr 1.3fr; align-items: start; }
+}
+.site-footer__staff { color: var(--primary-hover); font-weight: 700; text-underline-offset: 3px; }

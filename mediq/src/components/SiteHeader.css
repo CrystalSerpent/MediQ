@@ -1,0 +1,110 @@
+/* ---------- Header ---------- */
+.site-header {
+  position: relative;
+  z-index: 10;
+  background: var(--hero-blue);
+  color: var(--text-inverse);
+}
+.site-header :focus-visible { outline-color: var(--accent); }
+/* tombol Masuk bergaris putih di atas biru */
+.site-header .btn--outline { border-color: var(--line-on-blue); color: var(--text-inverse); }
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 64px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--primary);
+  font: 800 16px/1 var(--font-heading);
+}
+.brand__name { font: 800 18px/1 var(--font-heading); }
+
+.site-header__actions { display: flex; align-items: center; gap: 8px; }
+.site-header__user { display: none; margin-right: 4px; font-weight: 700; }
+@media (min-width: 768px) {
+  .site-header__user { display: inline; }
+}
+
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-inverse);
+  cursor: pointer;
+}
+
+/* Menu HP: panel di bawah header */
+.site-nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: none;
+  padding: 8px 20px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--hero-blue);
+  box-shadow: 0 12px 24px rgba(16, 39, 64, 0.18);
+}
+.site-header[data-menu="open"] .site-nav { display: block; }
+
+.site-nav__list { margin: 0; padding: 0; list-style: none; }
+.site-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 17px;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-nav a:hover { color: var(--accent-light); }
+  .site-header .btn--outline:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--text-inverse); }
+}
+
+@media (min-width: 1200px) {
+  /* lebar & padding sama dengan hero agar logo sejajar judul */
+  .site-header__inner { height: 80px; padding: 0 5.556%; }
+  .brand { gap: 10px; }
+  .brand__mark { width: 36px; height: 36px; font-size: 18px; }
+  .brand__name { font-size: 20px; }
+  .menu-toggle { display: none; }
+
+  .site-nav {
+    position: static;
+    display: block;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .site-nav__list { display: flex; gap: 32px; }
+  .site-nav { border: 0; }
+  .site-nav a { min-height: 44px; font-size: 16px; }
+  .site-header__actions { margin-left: 16px; }
+}

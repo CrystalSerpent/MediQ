@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="900" viewBox="0 0 1440 900">
+<title>dialog-ubah-kuota</title>
+<rect id="Latar" width="1440" height="900" fill="rgb(255, 255, 255)"/>
+<rect id="Bidang adm" x="0" y="0" width="1440" height="900" fill="rgb(244, 247, 250)"/>
+<rect id="Bidang adm-side" x="0" y="0" width="248" height="900" fill="rgb(255, 255, 255)"/>
+<rect id="Garis 1" x="247" y="0" width="1" height="900" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang brand__mark" x="24" y="24" width="36" height="36" rx="6" fill="rgb(255, 200, 87)"/>
+<text id="M" x="34.25" y="49.00" font-family="Manrope" font-size="18" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">M</text>
+<text id="MediQ" x="68.00" y="49.00" font-family="Manrope" font-size="20" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">MediQ</text>
+<rect id="Bidang adm-brand__tag" x="138.953125" y="31.796875" width="52.53125" height="20.390625" rx="10.1953125" fill="rgb(234, 243, 250)"/>
+<text id="Admin" x="146.95" y="45.80" font-family="Atkinson Hyperlegible" font-size="12" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Admin</text>
+<g id="Ikon" transform="translate(28 100) scale(1 1) translate(0 0)" fill="none"><rect x="3" y="3" width="14" height="4" rx="1.5" stroke="rgb(71, 85, 105)" stroke-width="1.7"></rect><rect x="3" y="9" width="14" height="3" rx="1.5" stroke="rgb(71, 85, 105)" stroke-width="1.7"></rect><rect x="3" y="14" width="9" height="3" rx="1.5" stroke="rgb(71, 85, 105)" stroke-width="1.7"></rect></g>
+<text id="Antrean" x="56.00" y="115.00" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Antrean</text>
+<rect id="Bidang active" x="16" y="136" width="215" height="44" rx="12" fill="rgb(234, 243, 250)"/>
+<g id="Ikon" transform="translate(28 148) scale(1 1) translate(0 0)" fill="none"><rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke="rgb(25, 59, 89)" stroke-width="1.7"></rect><path d="M3 8.5h14M7 2.5v4M13 2.5v4" stroke="rgb(25, 59, 89)" stroke-width="1.7" stroke-linecap="round"></path></g>
+<text id="Jadwal Dokter" x="56.00" y="163.00" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Jadwal Dokter</text>
+<rect id="Garis 2" x="16" y="788.21875" width="215" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang adm-user__avatar" x="24" y="806.109375" width="36" height="36" rx="18" fill="rgb(25, 59, 89)"/>
+<text id="SA" x="33.36" y="828.61" font-family="Manrope" font-size="13" font-weight="700" fill="rgb(255, 255, 255)" xml:space="preserve">SA</text>
+<text id="Siti Aminah" x="70.00" y="819.22" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Siti Aminah</text>
+<text id="Petugas pendaftaran" x="70.00" y="837.81" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Petugas pendaftaran</text>
+<text id="Lihat situs pasien" x="24.00" y="870.00" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(50, 115, 168)" xml:space="preserve">Lihat situs pasien</text>
+<text id="Kamis, 19 November 2026" x="288.00" y="39.00" font-family="Atkinson Hyperlegible" font-size="14" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Kamis, 19 November 2026</text>
+<rect id="Bidang span" x="1134.046875" y="30" width="8" height="8" rx="4" fill="rgb(240, 184, 63)"/>
+<text id="Data contoh · belum terhubung ke server" x="1150.05" y="39.00" font-family="Atkinson Hyperlegible" font-size="14" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Data contoh · belum terhubung ke server</text>
+<text id="Jadwal dokter" x="288.00" y="91.00" font-family="Manrope" font-size="32" font-weight="800" fill="rgb(25, 59, 89)" letter-spacing="-0.32" xml:space="preserve">Jadwal dokter</text>
+<text id="Atur jam praktik dan kuota. Setiap perubahan ter" x="288.00" y="120.80" font-family="Atkinson Hyperlegible" font-size="16" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Atur jam praktik dan kuota. Setiap perubahan tercatat di riwayat.</text>
+<rect id="Garis 3" x="288" y="195.796875" width="1112" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Jadwal mingguan" x="302.00" y="176.80" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Jadwal mingguan</text>
+<rect id="Garis 4" x="443.75" y="192.796875" width="117.453125" height="3" fill="rgb(25, 59, 89)"/>
+<text id="Kuota harian" x="457.75" y="176.80" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Kuota harian</text>
+<text id="Riwayat perubahan" x="579.20" y="176.80" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Riwayat perubahan</text>
+<rect id="Bidang adm-count" x="721.40625" y="163.296875" width="22" height="18" rx="9" fill="rgb(226, 232, 240)"/>
+<text id="3" x="728.77" y="176.30" font-family="Atkinson Hyperlegible" font-size="12" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">3</text>
+<rect id="Bidang adm-panel" x="288" y="216.796875" width="1112" height="313.5" rx="16" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<rect id="Bidang th" x="289" y="217.796875" width="248.734375" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 5" x="289" y="260.796875" width="248.734375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Dokter" x="305.00" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Dokter</text>
+<rect id="Bidang th" x="537.734375" y="217.796875" width="154.171875" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 6" x="537.734375" y="260.796875" width="154.171875" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Praktik hari ini" x="553.73" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Praktik hari ini</text>
+<rect id="Bidang th" x="691.90625" y="217.796875" width="120.828125" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 7" x="691.90625" y="260.796875" width="120.828125" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Kuota/hari" x="707.91" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Kuota/hari</text>
+<rect id="Bidang th" x="812.734375" y="217.796875" width="156.765625" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 8" x="812.734375" y="260.796875" width="156.765625" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Terpakai" x="828.73" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Terpakai</text>
+<rect id="Bidang th" x="969.5" y="217.796875" width="72.984375" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 9" x="969.5" y="260.796875" width="72.984375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Sisa" x="985.50" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Sisa</text>
+<rect id="Bidang th" x="1042.484375" y="217.796875" width="190.0625" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 10" x="1042.484375" y="260.796875" width="190.0625" height="1" fill="rgb(226, 232, 240)"/>
+<text id="Status" x="1058.48" y="242.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Status</text>
+<rect id="Bidang th" x="1232.546875" y="217.796875" width="166.453125" height="44" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 11" x="1232.546875" y="260.796875" width="166.453125" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Garis 12" x="289" y="327.796875" width="248.734375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="dr. Rina Pratama" x="305.00" y="290.30" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">dr. Rina Pratama</text>
+<text id="Poli Umum" x="305.00" y="309.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Poli Umum</text>
+<rect id="Garis 13" x="537.734375" y="327.796875" width="154.171875" height="1" fill="rgb(226, 232, 240)"/>
+<text id="08.00–14.00" x="553.73" y="300.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">08.00–14.00</text>
+<rect id="Garis 14" x="691.90625" y="327.796875" width="120.828125" height="1" fill="rgb(226, 232, 240)"/>
+<text id="30" x="707.91" y="300.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">30</text>
+<rect id="Garis 15" x="812.734375" y="327.796875" width="156.765625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang sch-meter" x="828.734375" y="293.328125" width="64" height="6" rx="3" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang span" x="828.734375" y="293.328125" width="36.265625" height="6" fill="rgb(50, 115, 168)"/>
+<text id="17" x="902.73" y="300.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">17</text>
+<rect id="Garis 16" x="969.5" y="327.796875" width="72.984375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="13" x="985.50" y="300.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">13</text>
+<rect id="Garis 17" x="1042.484375" y="327.796875" width="190.0625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang chip __nopseudo" x="1058.484375" y="281.296875" width="86.4375" height="28" rx="14" fill="rgb(220, 252, 231)"/>
+<rect id="Bidang span" x="1068.484375" y="291.296875" width="8" height="8" rx="4" fill="rgb(22, 101, 52)"/>
+<text id="Tersedia" x="1082.48" y="298.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(22, 101, 52)" xml:space="preserve">Tersedia</text>
+<rect id="Garis 18" x="1232.546875" y="327.796875" width="166.453125" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang btn btn--quiet" x="1282.140625" y="277.296875" width="100.859375" height="36" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="Ubah kuota" x="1295.14" y="299.30" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Ubah kuota</text>
+<rect id="Garis 19" x="289" y="394.796875" width="248.734375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="drg. Andi Wijaya" x="305.00" y="357.30" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">drg. Andi Wijaya</text>
+<text id="Poli Gigi" x="305.00" y="376.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Poli Gigi</text>
+<rect id="Garis 20" x="537.734375" y="394.796875" width="154.171875" height="1" fill="rgb(226, 232, 240)"/>
+<text id="09.00–13.00" x="553.73" y="367.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">09.00–13.00</text>
+<rect id="Garis 21" x="691.90625" y="394.796875" width="120.828125" height="1" fill="rgb(226, 232, 240)"/>
+<text id="15" x="707.91" y="367.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">15</text>
+<rect id="Garis 22" x="812.734375" y="394.796875" width="156.765625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang sch-meter" x="828.734375" y="360.328125" width="64" height="6" rx="3" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang span" x="828.734375" y="360.328125" width="51.1875" height="6" fill="rgb(50, 115, 168)"/>
+<text id="12" x="902.73" y="367.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">12</text>
+<rect id="Garis 23" x="969.5" y="394.796875" width="72.984375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="3" x="985.50" y="367.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">3</text>
+<rect id="Garis 24" x="1042.484375" y="394.796875" width="190.0625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang chip __nopseudo" x="1058.484375" y="348.296875" width="119.765625" height="28" rx="14" fill="rgb(254, 243, 199)"/>
+<rect id="Bidang span" x="1068.484375" y="358.296875" width="8" height="8" rx="4" fill="rgb(133, 77, 14)"/>
+<text id="Hampir penuh" x="1082.48" y="365.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(133, 77, 14)" xml:space="preserve">Hampir penuh</text>
+<rect id="Garis 25" x="1232.546875" y="394.796875" width="166.453125" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang btn btn--quiet" x="1282.140625" y="344.296875" width="100.859375" height="36" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="Ubah kuota" x="1295.14" y="366.30" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Ubah kuota</text>
+<rect id="Garis 26" x="289" y="461.796875" width="248.734375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="dr. Maya Lestari" x="305.00" y="424.30" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">dr. Maya Lestari</text>
+<text id="Poli KIA" x="305.00" y="443.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Poli KIA</text>
+<rect id="Garis 27" x="537.734375" y="461.796875" width="154.171875" height="1" fill="rgb(226, 232, 240)"/>
+<text id="13.00–17.00" x="553.73" y="434.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">13.00–17.00</text>
+<rect id="Garis 28" x="691.90625" y="461.796875" width="120.828125" height="1" fill="rgb(226, 232, 240)"/>
+<text id="20" x="707.91" y="434.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">20</text>
+<rect id="Garis 29" x="812.734375" y="461.796875" width="156.765625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang sch-meter" x="828.734375" y="427.328125" width="64" height="6" rx="3" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang span" x="828.734375" y="427.328125" width="64" height="6" fill="rgb(50, 115, 168)"/>
+<text id="20" x="902.73" y="434.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">20</text>
+<rect id="Garis 30" x="969.5" y="461.796875" width="72.984375" height="1" fill="rgb(226, 232, 240)"/>
+<text id="0" x="985.50" y="434.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">0</text>
+<rect id="Garis 31" x="1042.484375" y="461.796875" width="190.0625" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang chip __nopseudo" x="1058.484375" y="415.296875" width="71.78125" height="28" rx="14" fill="rgb(241, 245, 249)"/>
+<rect id="Bidang span" x="1068.484375" y="425.296875" width="8" height="8" rx="4" fill="rgb(71, 85, 105)"/>
+<text id="Penuh" x="1082.48" y="432.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Penuh</text>
+<rect id="Garis 32" x="1232.546875" y="461.796875" width="166.453125" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang btn btn--quiet" x="1282.140625" y="411.296875" width="100.859375" height="36" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="Ubah kuota" x="1295.14" y="433.30" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Ubah kuota</text>
+<text id="dr. Budi Santoso, Sp.PD" x="305.00" y="491.30" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">dr. Budi Santoso, Sp.PD</text>
+<text id="Poli Penyakit Dalam" x="305.00" y="510.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Poli Penyakit Dalam</text>
+<text id="Libur" x="553.73" y="501.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Libur</text>
+<text id="20" x="707.91" y="501.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">20</text>
+<rect id="Bidang sch-meter" x="828.734375" y="494.328125" width="64" height="6" rx="3" fill="rgb(226, 232, 240)"/>
+<text id="0" x="902.73" y="501.05" font-family="Atkinson Hyperlegible" font-size="15" font-weight="400" fill="rgb(25, 59, 89)" xml:space="preserve">0</text>
+<text id="—" x="985.50" y="501.05" font-family="Manrope" font-size="15" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">—</text>
+<rect id="Bidang chip __nopseudo" x="1058.484375" y="482.296875" width="64.828125" height="28" rx="14" fill="rgb(241, 245, 249)"/>
+<rect id="Bidang span" x="1068.484375" y="492.296875" width="8" height="8" rx="4" fill="rgb(71, 85, 105)"/>
+<text id="Libur" x="1082.48" y="499.80" font-family="Atkinson Hyperlegible" font-size="13" font-weight="700" fill="rgb(71, 85, 105)" xml:space="preserve">Libur</text>
+<rect id="Bidang btn btn--quiet" x="1282.140625" y="478.296875" width="100.859375" height="36" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="Ubah kuota" x="1295.14" y="500.30" font-family="Atkinson Hyperlegible" font-size="14" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Ubah kuota</text>
+<rect id="Latar dialog" x="0" y="0" width="1440" height="900" fill="rgba(16, 39, 64, 0.45)"/>
+<rect id="Bidang adm-dialog" x="440" y="244.75" width="560" height="410.5" rx="20" fill="rgb(255, 255, 255)"/>
+<text id="Ubah kuota dr. Rina Pratama" x="464.00" y="284.75" font-family="Manrope" font-size="20" font-weight="800" fill="rgb(25, 59, 89)" xml:space="preserve">Ubah kuota dr. Rina Pratama</text>
+<text id="Hari ini sudah 17 nomor diambil." x="464.00" y="313.75" font-family="Atkinson Hyperlegible" font-size="16" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Hari ini sudah 17 nomor diambil.</text>
+<text id="Kuota pasien per hari" x="464.00" y="357.75" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Kuota pasien per hari</text>
+<rect id="Bidang Kurangi 1" x="464" y="370.75" width="44" height="44" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="−" x="480.05" y="398.75" font-family="Atkinson Hyperlegible" font-size="20" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">−</text>
+<rect id="Bidang input" x="516" y="370.75" width="120" height="44" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1"/>
+<text id="30" x="529" y="398.35" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="rgb(25, 59, 89)">30</text>
+<rect id="Bidang Tambah 1" x="644" y="370.75" width="44" height="44" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(226, 232, 240)" stroke-width="1"/>
+<text id="+" x="659.81" y="398.75" font-family="Atkinson Hyperlegible" font-size="20" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">+</text>
+<text id="Alasan perubahan" x="464.00" y="447.75" font-family="Atkinson Hyperlegible" font-size="16" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Alasan perubahan</text>
+<rect id="Bidang textarea" x="464" y="460.75" width="512" height="72" rx="12" fill="rgb(255, 255, 255)" stroke="rgb(203, 213, 225)" stroke-width="1"/>
+<text id="Mis. dokter cuti, rapat klinik, permintaan pasie" x="477" y="502.35" font-family="Atkinson Hyperlegible" font-size="16" font-weight="400" fill="#64748B">Mis. dokter cuti, rapat klinik, permintaan pasien tinggi</text>
+<text id="Dicatat di riwayat perubahan jadwal." x="464.00" y="551.75" font-family="Atkinson Hyperlegible" font-size="13" font-weight="400" fill="rgb(71, 85, 105)" xml:space="preserve">Dicatat di riwayat perubahan jadwal.</text>
+<rect id="Bidang adm-dialog__foot" x="440" y="578.25" width="560" height="77" fill="rgb(248, 250, 252)"/>
+<rect id="Garis 33" x="440" y="578.25" width="560" height="1" fill="rgb(226, 232, 240)"/>
+<rect id="Bidang btn btn--outline btn--sm" x="758.078125" y="595.25" width="74.375" height="44" rx="12" fill="none" stroke="rgb(203, 213, 225)" stroke-width="1"/>
+<text id="Batal" x="777.08" y="621.75" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Batal</text>
+<rect id="Bidang btn btn--primary btn--sm" x="840.453125" y="595.25" width="135.546875" height="44" rx="12" fill="rgb(255, 200, 87)"/>
+<text id="Simpan kuota" x="859.45" y="621.75" font-family="Atkinson Hyperlegible" font-size="15" font-weight="700" fill="rgb(25, 59, 89)" xml:space="preserve">Simpan kuota</text>
+</svg>

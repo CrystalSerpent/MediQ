@@ -1,0 +1,54 @@
+:root {
+  /* ===== PRIMARY COLORS ===== */
+  --primary: #193B59;
+  --primary-hover: #3273A8;
+  --primary-light: #EAF3FA;
+
+  /* ===== ACCENT / YELLOW ===== */
+  --accent: #FFC857;
+  --accent-hover: #F0B83F;
+  --accent-light: #FFE29A;
+
+  /* ===== BACKGROUND ===== */
+  --background: #FFFFFF;
+  --background-soft: #F7FAFC;
+  --background-yellow: #FFF9ED;
+
+  /* ===== TEXT ===== */
+  --text-primary: #193B59;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+  --text-inverse: #FFFFFF;
+
+  /* ===== SURFACE ===== */
+  --surface: #FFFFFF;
+  --surface-blue: #EAF3FA;
+  --surface-yellow: #FFF9ED;
+
+  /* ===== BORDER ===== */
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* ===== STATUS COLORS ===== */
+  --success: #16A34A;
+  --warning: #EAB308;
+  --danger: #DC2626;
+  --info: #3273A8;
+
+  /* ===== SHADOW ===== */
+  --shadow-sm: 0 2px 8px rgba(25, 59, 89, 0.06);
+  --shadow-md: 0 4px 16px rgba(25, 59, 89, 0.10);
+
+  /* ===== BORDER RADIUS ===== */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+
+  /* ===== TRANSITIONS ===== */
+  --transition: 0.2s ease-in-out;
+
+  /* ===== FONTS ===== */
+  --font-heading: 'Manrope', sans-serif;
+  --font-body: 'Atkinson Hyperlegible', sans-serif;
+}

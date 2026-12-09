@@ -1,0 +1,30 @@
+# ── Dependensi & hasil build ─────────────────────────────
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# ── Rahasia (konfigurasi Firebase, dll.) ────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Pengaturan alat AI / editor di laptop masing-masing ──
+.claude/
+.agents/
+.impeccable/
+**/.impeccable/
+skills-lock.json
+.vscode/
+.idea/
+
+# ── Catatan pribadi, jangan masuk repo kelompok ─────────
+docs/CONTEXT.md
+README.lokal.md
+
+# ── Arsip & eksperimen lama ──────────────────────────────
+mediq-static/
+design/landing-hero*.html
+design/export/
+design/assets/siluet/

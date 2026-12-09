@@ -1,0 +1,89 @@
+// DATA CONTOH untuk halaman admin. Ganti dengan respons API backend.
+// Bentuk data sengaja dibuat datar supaya mudah dipetakan ke tabel database:
+//   poli, dokter, jadwal (per dokter per hari), kuota (per dokter), antrean, riwayat.
+
+export const STAFF_NAME = 'Siti Aminah';
+
+export const POLI = [
+  { code: 'A', name: 'Poli Umum', room: 'Ruang 1' },
+  { code: 'B', name: 'Poli Gigi', room: 'Ruang 2' },
+  { code: 'C', name: 'Poli KIA', room: 'Ruang 3' },
+  { code: 'D', name: 'Poli Penyakit Dalam', room: 'Ruang 4' },
+];
+
+export const DOCTORS = [
+  { id: 'rina', name: 'dr. Rina Pratama', poli: 'A' },
+  { id: 'andi', name: 'drg. Andi Wijaya', poli: 'B' },
+  { id: 'maya', name: 'dr. Maya Lestari', poli: 'C' },
+  { id: 'budi', name: 'dr. Budi Santoso, Sp.PD', poli: 'D' },
+];
+
+export const DAYS = [
+  { key: 'senin', short: 'Sen', label: 'Senin' },
+  { key: 'selasa', short: 'Sel', label: 'Selasa' },
+  { key: 'rabu', short: 'Rab', label: 'Rabu' },
+  { key: 'kamis', short: 'Kam', label: 'Kamis' },
+  { key: 'jumat', short: 'Jum', label: 'Jumat' },
+  { key: 'sabtu', short: 'Sab', label: 'Sabtu' },
+];
+
+const slot = (start, end) => ({ start, end });
+
+export const INITIAL_SCHEDULE = {
+  rina: { senin: slot('08:00', '14:00'), selasa: slot('08:00', '14:00'), rabu: slot('08:00', '14:00'), kamis: slot('08:00', '14:00'), jumat: slot('08:00', '11:30'), sabtu: slot('08:00', '12:00') },
+  andi: { senin: slot('09:00', '13:00'), selasa: null, rabu: slot('09:00', '13:00'), kamis: slot('09:00', '13:00'), jumat: null, sabtu: slot('09:00', '12:00') },
+  maya: { senin: slot('13:00', '17:00'), selasa: slot('13:00', '17:00'), rabu: null, kamis: slot('13:00', '17:00'), jumat: slot('13:00', '16:00'), sabtu: null },
+  budi: { senin: slot('08:00', '12:00'), selasa: null, rabu: slot('08:00', '12:00'), kamis: null, jumat: slot('08:00', '11:00'), sabtu: null },
+};
+
+export const INITIAL_QUOTA = { rina: 30, andi: 15, maya: 20, budi: 20 };
+
+const NAMES = [
+  'Ahmad Fauzi', 'Siti Rahmawati', 'Budi Hartono', 'Dewi Lestari', 'Rizky Pratama', 'Nur Aisyah',
+  'Agus Setiawan', 'Rina Wulandari', 'Hendra Saputra', 'Fitri Handayani', 'Dimas Nugroho', 'Ayu Kartika',
+  'Yusuf Maulana', 'Lia Anggraini', 'Fajar Ramadhan', 'Indah Permata', 'Bayu Wicaksono', 'Putri Amelia',
+  'Eko Prasetyo', 'Wulan Sari', 'Arif Hidayat', 'Maya Puspita', 'Teguh Santoso', 'Nadia Safitri',
+  'Galih Purnomo', 'Ratna Dewi', 'Irfan Hakim', 'Sri Mulyani', 'Andi Kurniawan', 'Laila Fitriani',
+  'Joko Susilo', 'Mega Utami', 'Rudi Hermawan', 'Tari Oktaviani', 'Wahyu Firmansyah', 'Yuni Astuti',
+  'Bagus Adi', 'Citra Melati', 'Doni Saputra', 'Eka Novita', 'Ferry Gunawan', 'Gita Ramadhani',
+  'Hadi Purwanto', 'Intan Maharani', 'Kevin Wijaya', 'Lusi Marlina', 'Mulyadi', 'Novi Anjani', 'Oki Pratama', 'Sari Indah',
+];
+
+function buildPoliQueue(code, total, statusOf, startIndex) {
+  const entries = [];
+  for (let n = 1; n <= total; n += 1) {
+    const minutes = 6 * 60 + 30 + n * 7;
+    const hh = String(Math.floor(minutes / 60)).padStart(2, '0');
+    const mm = String(minutes % 60).padStart(2, '0');
+    const i = startIndex + n;
+    entries.push({
+      id: `${code}-${n}`,
+      poli: code,
+      number: n,
+      name: NAMES[i % NAMES.length],
+      nik: `3471${String(100000000000 + i * 7919).slice(0, 12)}`,
+      source: n % 4 === 0 ? 'walk-in' : 'online',
+      takenAt: `${hh}:${mm}`,
+      status: statusOf(n),
+      recalls: 0,
+    });
+  }
+  return entries;
+}
+
+export const INITIAL_QUEUE = [
+  ...buildPoliQueue('A', 18, (n) => {
+    if (n === 7) return 'batal';
+    if (n === 10) return 'dilewati';
+    if (n === 12) return 'dipanggil';
+    return n < 12 ? 'selesai' : 'menunggu';
+  }, 0),
+  ...buildPoliQueue('B', 12, (n) => (n < 6 ? 'selesai' : n === 6 ? 'dipanggil' : 'menunggu'), 18),
+  ...buildPoliQueue('C', 20, (n) => (n < 15 ? 'selesai' : n === 15 ? 'dipanggil' : 'menunggu'), 30),
+];
+
+export const INITIAL_HISTORY = [
+  { id: 'h3', at: '2026-11-17T09:12:00', doctorId: 'andi', field: 'Jadwal Selasa', from: '09.00–13.00', to: 'Libur', reason: 'Cuti pelatihan', by: 'Siti Aminah' },
+  { id: 'h2', at: '2026-11-16T15:40:00', doctorId: 'rina', field: 'Kuota harian', from: '25', to: '30', reason: 'Permintaan pasien tinggi', by: 'Siti Aminah' },
+  { id: 'h1', at: '2026-11-14T08:05:00', doctorId: 'maya', field: 'Jadwal Jumat', from: '13.00–17.00', to: '13.00–16.00', reason: 'Rapat rutin klinik', by: 'Rudi Hartono' },
+];

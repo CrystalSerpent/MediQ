@@ -1,0 +1,56 @@
+/* ---------- FAQ ---------- */
+.faq { display: grid; gap: 8px; }
+/* Foto tanpa latar di atas bidang biru muda: kepala keluar dari bidang,
+   sisi bawah foto rata dengan sisi bawah bidang. */
+.faq__visual {
+  position: relative;
+  max-width: 560px;
+  margin-top: 32px;
+}
+.faq__visual::before {
+  content: "";
+  position: absolute;
+  inset: 24% 0 0 0;
+  border-radius: 24px;
+  background: #DCEAF6;
+}
+.faq__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0 0 24px 24px;
+}
+.faq__item { border-bottom: 1px solid rgba(25, 59, 89, 0.15); }
+.faq__item:first-child { border-top: 1px solid rgba(25, 59, 89, 0.15); }
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  padding: 18px 0;
+  color: var(--text-primary);
+  font: 700 17px/1.4 var(--font-heading);
+  list-style: none;
+  cursor: pointer;
+}
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__chev {
+  flex: none;
+  transition: transform 200ms var(--ease-out);
+}
+.faq__item[open] .faq__chev { transform: rotate(180deg); }
+.faq__item p { max-width: 62ch; margin: 0 0 20px; color: var(--text-secondary); line-height: 1.6; }
+.faq__item strong { color: var(--text-primary); }
+.faq__item a { color: var(--primary-hover); font-weight: 700; text-underline-offset: 3px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .faq__item a:hover { color: var(--primary); }
+}
+
+@media (min-width: 900px) {
+  .faq { grid-template-columns: 1fr 1.6fr; gap: 64px; }
+  .faq__head { position: sticky; top: 24px; margin-bottom: 0; }
+  .faq { align-items: start; }
+}

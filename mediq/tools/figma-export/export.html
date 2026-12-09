@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ekspor SVG MediQ</title>
+<body style="margin:0">
+<div id="stage"></div>
+<textarea id="hasil"></textarea>
+<script src="dom2svg.js"></script>
+<script>
+// Daftar layar yang diekspor. action: teks awal tombol yang diklik sebelum ekspor.
+// Halaman wajib login: isi sesi demo sesuai job (iframe berbagi sessionStorage).
+const SESSIONS = {
+  admin: { name: 'Rudi Hartono', role: 'admin_klinik', title: 'Admin klinik' },
+  pasien: { name: 'Rani Wulandari', role: 'pasien', title: 'Pasien', uid: 'demo-rani', email: 'rani.wulandari@contoh.id', needsProfile: false },
+};
+const JOBS = [
+  { name: 'landing-desktop', w: 1440, h: 900, path: '/' },
+  { name: 'landing-mobile', w: 375, h: 812, path: '/' },
+  { name: 'masuk-pasien-desktop', w: 1440, h: 900, path: '/masuk', session: null },
+  { name: 'masuk-pasien-mobile', w: 375, h: 812, path: '/masuk', session: null },
+  { name: 'masuk-staf-desktop', w: 1440, h: 900, path: '/admin/masuk', session: null },
+  { name: 'pasien-beranda', w: 1440, h: 900, path: '/pasien', session: 'pasien' },
+  { name: 'pasien-daftar-antrean', w: 1440, h: 900, path: '/pasien/antrean/baru', session: 'pasien' },
+  { name: 'pasien-riwayat', w: 1440, h: 900, path: '/pasien/riwayat', session: 'pasien' },
+  { name: 'pasien-jadwal-notifikasi', w: 1440, h: 900, path: '/pasien/jadwal', session: 'pasien' },
+  { name: 'pasien-profil', w: 1440, h: 900, path: '/pasien/profil', session: 'pasien' },
+  { name: 'pasien-pengaturan', w: 1440, h: 900, path: '/pasien/pengaturan', session: 'pasien' },
+  { name: 'pasien-mobile', w: 375, h: 812, path: '/pasien/antrean/baru', session: 'pasien' },
+  { name: 'admin-antrean-desktop', w: 1440, h: 900, path: '/admin/antrean' },
+  { name: 'admin-antrean-mobile', w: 375, h: 812, path: '/admin/antrean' },
+  { name: 'admin-jadwal-mingguan', w: 1440, h: 900, path: '/admin/jadwal' },
+  { name: 'admin-jadwal-kuota', w: 1440, h: 900, path: '/admin/jadwal?tab=kuota' },
+  { name: 'admin-jadwal-riwayat', w: 1440, h: 900, path: '/admin/jadwal?tab=riwayat' },
+  { name: 'dialog-walk-in', w: 1440, h: 900, path: '/admin/antrean', action: 'Daftarkan walk-in', viewport: true },
+  { name: 'dialog-batalkan-antrean', w: 1440, h: 900, path: '/admin/antrean', action: 'Batalkan', viewport: true },
+  { name: 'dialog-ubah-jadwal', w: 1440, h: 900, path: '/admin/jadwal', action: 'Ubah', viewport: true },
+  { name: 'dialog-ubah-kuota', w: 1440, h: 900, path: '/admin/jadwal?tab=kuota', action: 'Ubah kuota', viewport: true },
+];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const results = {};
+  for (const job of JOBS) {
+    const session = job.session === undefined ? 'admin' : job.session;
+    if (session) sessionStorage.setItem('mediq.sesi', JSON.stringify(SESSIONS[session]));
+    else sessionStorage.removeItem('mediq.sesi');
+    const f = document.createElement('iframe');
+    f.style.cssText = `width:${job.w}px;height:${job.h}px;border:0;display:block`;
+    f.src = job.path;
+    document.getElementById('stage').replaceChildren(f);
+    await new Promise((r) => { f.onload = r; });
+    await wait(900);
+    const doc = f.contentDocument;
+    if (job.action) {
+      const b = [...doc.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith(job.action));
+      b.click();
+      await wait(400);
+    }
+    try {
+      let svg = await window.exportSvg(doc, job.name);
+      if (job.viewport) svg = svg.replace(/width="(\d+)" height="(\d+)" viewBox="0 0 (\d+) (\d+)"/, (m, w, h, vw) => `width="${w}" height="${job.h}" viewBox="0 0 ${vw} ${job.h}"`);
+      results[job.name] = svg;
+    } catch (e) {
+      results[job.name] = 'ERROR ' + e.stack;
+    }
+  }
+  document.getElementById('hasil').textContent = JSON.stringify(results);
+})();
+</script>
+</body>

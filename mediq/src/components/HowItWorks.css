@@ -1,0 +1,58 @@
+/* ---------- Cara kerja: langkah di sepanjang jalur kuning ---------- */
+.steps {
+  display: grid;
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: langkah;
+}
+.steps__item {
+  position: relative;
+  min-height: 44px;
+  padding-left: 64px;
+}
+/* nomor langkah sebagai elemen sungguhan (bukan counter CSS) agar ikut terekspor */
+.steps__num {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--primary);
+  font: 800 18px/1 var(--font-heading);
+}
+.steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 44px;
+  bottom: -28px;
+  width: 8px;
+  background: var(--accent-light);
+}
+.steps__title {
+  margin: 8px 0 6px;
+  color: var(--text-primary);
+  font: 800 19px/1.3 var(--font-heading);
+}
+.steps__item p { margin: 0; color: var(--text-secondary); line-height: 1.6; }
+.steps__item strong { color: var(--text-primary); }
+
+@media (min-width: 900px) {
+  .steps { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+  .steps__item { padding-left: 0; padding-top: 68px; }
+  .steps__item:not(:last-child)::after {
+    left: 44px;
+    right: -32px;
+    top: 18px;
+    bottom: auto;
+    width: auto;
+    height: 8px;
+  }
+}
