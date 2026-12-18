@@ -1,0 +1,118 @@
+/* ==========================================================
+   Hero (model yang disetujui PM): latar biru selebar layar,
+   judul besar bergaya ringan di kiri, dokter & pasien tanpa
+   latar di tepi bawah kanan, baris fakta di bawah tombol.
+   Header di atasnya ikut biru (lihat SiteHeader.css).
+   ========================================================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--hero-blue);
+  color: var(--text-inverse);
+}
+.hero :focus-visible { outline-color: var(--accent); }
+
+.hero .btn--outline {
+  border-color: var(--line-on-blue);
+  color: var(--text-inverse);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .btn--outline:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--text-inverse); }
+}
+
+.hero__frame {
+  display: grid;
+  gap: 40px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+}
+
+/* ---------- Teks ---------- */
+.hero__title {
+  margin: 0;
+  font: 500 clamp(40px, 11vw, 56px)/1.05 var(--font-heading);
+  letter-spacing: -0.025em;
+}
+.hero__lead {
+  max-width: 32em;
+  margin: 20px 0 0;
+  color: var(--text-inverse);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.hero__ctas { display: grid; gap: 12px; margin-top: 28px; }
+.hero__ctas .btn { width: 100%; border-radius: var(--radius-full); }
+
+.hero__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 36px 0 0;
+}
+.hero__facts dt {
+  font: 600 clamp(18px, 5vw, 26px)/1.2 var(--font-heading);
+  letter-spacing: -0.01em;
+}
+.hero__facts dd {
+  margin: 4px 0 0;
+  color: var(--text-inverse);
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+
+/* ---------- Foto ---------- */
+.hero__media {
+  position: relative;
+  align-self: end;
+  margin: 0 -20px;
+}
+.hero__photo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 600px) {
+  .hero__frame { padding: 48px 40px 0; }
+  .hero__lead { font-size: 18px; }
+  .hero__ctas { display: flex; flex-wrap: wrap; }
+  .hero__ctas .btn { width: auto; min-width: 210px; }
+  .hero__facts { max-width: 520px; gap: 24px; }
+  .hero__facts dd { font-size: 14px; }
+  /* foto menempel ke tepi kanan layar: pasien tidak terlihat terpotong di tengah */
+  .hero__media { margin: 0 -40px 0 0; }
+}
+
+/* ---------- Desktop: dua kolom, foto menempel di bawah ---------- */
+@media (min-width: 1000px) {
+  .hero__frame {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    column-gap: 32px;
+    min-height: calc(100svh - 80px);
+    padding: 0 5.556%;
+  }
+  .hero__content { padding: 64px 0 96px; }
+  .hero__title { font-size: clamp(52px, 5vw, 76px); }
+  .hero__lead { max-width: 28em; font-size: clamp(17px, 1.3vw, 19px); }
+  .hero__ctas { margin-top: 36px; }
+  .hero__facts { margin-top: 64px; }
+  .hero__facts dt { font-size: clamp(24px, 2vw, 30px); }
+
+  /* foto dijangkar ke pojok kanan bawah hero (bukan ke kolom), jadi
+     punggung pasien selalu menempel ke tepi kanan layar */
+  .hero__media {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(56vw, 1000px);
+    margin: 0;
+    padding-top: 0;
+  }
+}

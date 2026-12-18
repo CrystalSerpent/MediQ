@@ -1,0 +1,39 @@
+/* Token warna & tipografi MediQ.
+   Dari design/tokens.css (kelompok) + --hero-blue (biru lebih muda, teks putih tetap >= 4,5:1). */
+:root {
+  /* Warna utama */
+  --primary: #193B59;
+  --primary-hover: #3273A8;
+  --primary-light: #EAF3FA;
+  --hero-blue: #579fc9;
+  /* Aksen kuning */
+  --accent: #FFC857;
+  --accent-hover: #F0B83F;
+  --accent-light: #FFE29A;
+  /* Latar & permukaan */
+  --background: #FFFFFF;
+  --surface: #FFFFFF;
+  --background-yellow: #FFF9ED;
+  /* Status */
+  --danger: #DC2626;
+  /* Teks */
+  --text-primary: #193B59;
+  --text-secondary: #64748B;
+  --text-inverse: #FFFFFF;
+  /* Garis */
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --line-on-blue: rgba(255, 255, 255, 0.72);
+  /* Bayangan */
+  --shadow-sm: 0 2px 8px rgba(25, 59, 89, 0.06);
+  --shadow-md: 0 4px 16px rgba(25, 59, 89, 0.10);
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-full: 9999px;
+  /* Font */
+  --font-heading: 'Manrope', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  /* Gerak */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
