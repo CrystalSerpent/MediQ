@@ -1,0 +1,87 @@
+/* ---------- Jadwal mingguan ---------- */
+.sch-doc { display: block; font-weight: 700; }
+.sch-poli { display: block; color: var(--adm-muted); font-size: 13px; font-weight: 400; }
+.sch-week abbr { text-decoration: none; }
+.sch-week th.is-today,
+.sch-week td.is-today { background: #FFFBEB; }
+.sch-today { color: #92400E; font-weight: 700; }
+.sch-week td.is-off { color: var(--adm-muted); }
+.adm-table th[scope="row"] { font-weight: 400; }
+
+/* sel "Dokter" tetap terlihat saat tabel digulir ke samping di layar sempit */
+.sch-week th[scope="row"],
+.sch-week thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: 1px 0 0 var(--adm-line);
+}
+.sch-week thead th:first-child { background: #F8FAFC; }
+
+/* ---------- Kuota ---------- */
+.sch-meter {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  margin-right: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--adm-line);
+  vertical-align: middle;
+}
+.sch-meter > span { display: block; height: 100%; background: var(--primary-hover); }
+
+/* ---------- Dialog jadwal ---------- */
+.sch-days { display: grid; gap: 6px; margin: 0 0 20px; padding: 0; border: 0; }
+.sch-day {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--adm-line);
+}
+.sch-day__toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.sch-day__toggle input { width: 20px; height: 20px; accent-color: var(--primary); }
+.sch-day__times { display: flex; align-items: center; gap: 8px; }
+.sch-day__times input {
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font: 400 15px/1 var(--font-body);
+}
+.sch-day__times input[aria-invalid="true"] { border-color: var(--danger); }
+.sch-day__off { color: var(--adm-muted); }
+.sch-day__err { grid-column: 1 / -1; }
+
+.sch-stepper { display: flex; gap: 8px; }
+.sch-stepper .btn { width: 44px; height: 44px; padding: 0; font-size: 20px; }
+.sch-stepper input { max-width: 120px; text-align: center; font-weight: 700 !important; }
+
+/* ---------- Riwayat ---------- */
+.sch-filter { min-width: 220px; }
+.sch-filter select { min-height: 40px; }
+.sch-log { margin: 0; padding: 0; list-style: none; }
+.sch-log li {
+  display: grid;
+  gap: 6px 24px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--adm-line);
+}
+.sch-log li:last-child { border-bottom: 0; }
+.sch-log p { margin: 0; }
+.sch-log__when { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--adm-muted); font-size: 14px; }
+.sch-log__when time { color: var(--text-primary); font-weight: 700; }
+.sch-log__change { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px !important; }
+.sch-log__from { color: var(--adm-muted); text-decoration: line-through; }
+.sch-log__to { padding: 2px 8px; border-radius: 6px; background: var(--primary-light); font-weight: 700; }
+.sch-log__reason { margin-top: 6px !important; color: var(--adm-muted); font-size: 14px; }
+
+@media (min-width: 760px) {
+  .sch-log li { grid-template-columns: 200px 1fr; }
+  .sch-log__when { flex-direction: column; }
+}

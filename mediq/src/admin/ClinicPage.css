@@ -1,0 +1,68 @@
+/* ---------- Data klinik ---------- */
+.cl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cl-filter { min-width: 180px; }
+.cl-filter select { min-height: 40px; }
+
+.cl-name { display: block; font-weight: 700; }
+.cl-sub { display: block; color: var(--adm-muted); font-size: 13px; font-weight: 400; }
+.cl-wrap { max-width: 320px; white-space: normal; }
+.cl-you { color: var(--adm-muted); font-weight: 400; }
+.cl-table th[scope="row"] { font-weight: 400; }
+.cl-table tr.is-inactive > :not(:last-child) { color: var(--adm-muted); }
+.cl-table tr.is-inactive .cl-name { color: var(--adm-muted); }
+.cl-warn { color: #92400E; font-weight: 700; }
+.cl-actions { display: inline-flex; gap: 6px; }
+
+.cl-code {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font: 800 16px/1 var(--font-heading);
+}
+.cl-code-input { max-width: 80px; text-align: center; text-transform: uppercase; font-weight: 800 !important; }
+.cl-code-fixed { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--adm-muted); font-size: 14px; }
+.cl-code-fixed .cl-code { flex: none; }
+.cl-optional { color: var(--adm-muted); font-weight: 400; }
+.cl-note {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: #FEF3C7;
+  color: #854D0E;
+}
+.cl-foot { margin: 0; padding: 12px 20px; border-top: 1px solid var(--adm-line); color: var(--adm-muted); font-size: 13px; }
+
+/* pilihan peran */
+.cl-roles { margin: 16px 0 0; padding: 0; border: 0; }
+.cl-roles legend { margin-bottom: 6px; padding: 0; }
+.cl-role {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--adm-line);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.cl-role + .cl-role { margin-top: 8px; }
+.cl-role:has(input:checked) { border-color: var(--primary); background: var(--primary-light); }
+.cl-role input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--primary); }
+.cl-role span { display: grid; gap: 2px; }
+.cl-role small { color: var(--adm-muted); font-size: 13px; }
+
+/* kata sandi sementara */
+.cl-cred { display: grid; gap: 12px; margin: 0; }
+.cl-cred div { display: grid; gap: 4px; }
+.cl-cred dt { color: var(--adm-muted); font-size: 13px; font-weight: 700; }
+.cl-cred dd { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: 700; }
+.cl-cred code {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #F1F5F9;
+  font: 700 18px/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
