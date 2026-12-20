@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - MedQ</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .halaman { max-width: 460px; margin: 48px auto; padding: 0 20px; }
+    .atas { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+    .atas h2 { font-size: 20px; }
+    .atas a { font-size: 13px; color: #569dc9; font-weight: 600; text-decoration: none; }
+    .kotak { border: 1px solid #e1e8ef; border-radius: 16px; padding: 22px; }
+    .kotak h3 { font-size: 16px; margin-bottom: 4px; }
+    .kotak .ket { font-size: 13px; color: #5b6b7d; margin-bottom: 16px; }
+    select { width: 100%; padding: 12px; border: 1px solid #cfd8e1; border-radius: 10px; font: inherit; font-size: 14px; margin-bottom: 12px; background: #fff; color: #12263f; }
+    .tombol { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #569dc9; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .tombol:hover { background: #4a8dba; }
+    .tombol:focus-visible, select:focus-visible { outline: 3px solid #12263f; outline-offset: 2px; }
+    .tombol-batal { margin-top: 14px; background: none; border: 1px solid #cfd8e1; color: #12263f; }
+    .tombol-batal:hover { background: #f4f8fb; }
+    .status { margin-top: 14px; font-size: 13px; background: #eef5fa; padding: 10px 12px; border-radius: 8px; }
+    .status.giliran { background: #fff3cd; font-weight: 600; }
+    .pesan { font-size: 13px; color: #9b2c2c; margin-top: 10px; }
+    .kosong { color: #5b6b7d; font-size: 13px; }
+    .riwayat { margin-top: 36px; }
+    .riwayat h3 { font-size: 16px; margin-bottom: 12px; }
+    .daftar-riwayat { list-style: none; border: 1px solid #e1e8ef; border-radius: 16px; overflow: hidden; }
+    .item-riwayat { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #eef2f6; }
+    .item-riwayat:last-child { border-bottom: 0; }
+    .item-riwayat strong { display: block; font-size: 15px; }
+    .item-riwayat small { font-size: 12px; color: #5b6b7d; }
+    .status-riwayat { padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .s-menunggu  { background: #dfeaf3; color: #2c5f86; }
+    .s-dipanggil { background: #ffe9a8; color: #6b4a00; }
+    .s-dilewati  { background: #ffe1c2; color: #8a4300; }
+    .s-selesai   { background: #d9f5e3; color: #1e6b3c; }
+    .s-batal     { background: #eceff3; color: #4a5565; }
+    .kosong-riwayat { font-size: 13px; color: #5b6b7d; }
+  </style>
+</head>
+<body>
+  <div class="halaman">
+    <div class="atas">
+      <h2 id="nama">Memuat...</h2>
+      <div><a href="/">Beranda</a><a href="/profil" style="margin-left:14px">Profil</a><a href="/logout" style="margin-left:14px">Keluar</a></div>
+    </div>
+
+    <!-- Tampil kalau belum punya antrean -->
+    <div id="form-ambil" class="kotak" hidden>
+      <h3>Ambil nomor antrean</h3>
+      <p class="ket">Pilih poli yang ingin Anda kunjungi hari ini.</p>
+      <select id="pilih-poli" aria-label="Pilih poli"></select>
+      <button id="btn-ambil" class="tombol">Ambil nomor</button>
+      <p id="pesan" class="pesan"></p>
+    </div>
+
+    <!-- Tampil kalau sudah punya antrean -->
+    <div id="kartu-antrean" hidden>
+      <div class="kartu" style="max-width:none; margin-top:0">
+        <small><span id="nama-poli"></span> <span class="badge" id="badge-status"></span></small>
+        <div class="nomor" id="nomor"></div>
+        <div class="baris">
+          <div><small>Sedang dipanggil</small><br><strong id="dipanggil">-</strong></div>
+          <div style="text-align:right"><small>Sisa antrean</small><br><strong id="sisa"></strong></div>
+        </div>
+        <p class="status" id="info"></p>
+      </div>
+      <button id="btn-batal" class="tombol tombol-batal">Batalkan antrean</button>
+    </div>
+
+    <!-- Riwayat antrean -->
+    <section class="riwayat" aria-labelledby="judul-riwayat">
+      <h3 id="judul-riwayat">Riwayat antrean</h3>
+      <ul id="daftar-riwayat" class="daftar-riwayat" hidden></ul>
+      <p id="riwayat-kosong" class="kosong-riwayat">Memuat riwayat...</p>
+      <button id="btn-lagi" class="tombol tombol-batal" hidden>Tampilkan lebih banyak</button>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let antreanId = null;
+
+    function format(kode, nomor) {
+      return kode + '-' + String(nomor).padStart(3, '0');
+    }
+
+    async function muat() {
+      muatRiwayat();
+      const a = await (await fetch('/api/antrean/saya')).json();
+
+      if (!a) {
+        antreanId = null;
+        $('kartu-antrean').hidden = true;
+        $('form-ambil').hidden = false;
+        await muatPoli();
+        return;
+      }
+
+      antreanId = a.id;
+      $('form-ambil').hidden = true;
+      $('kartu-antrean').hidden = false;
+
+      $('nama-poli').textContent = a.poli;
+      $('badge-status').textContent = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', dilewati: 'Dilewati' }[a.status];
+      $('nomor').textContent = format(a.kode, a.nomor);
+      $('dipanggil').textContent = a.dipanggil ? format(a.kode, a.dipanggil) : '-';
+      $('sisa').textContent = a.status === 'dilewati' ? '-' : a.sisa + ' nomor';
+
+      const info = $('info');
+      info.classList.remove('giliran');
+      if (a.status === 'dipanggil') {
+        info.textContent = 'Giliran Anda. Silakan menuju ruang ' + a.poli + '.';
+        info.classList.add('giliran');
+      } else if (a.status === 'dilewati') {
+        info.textContent = 'Anda belum hadir saat dipanggil. Segera lapor ke petugas agar dipanggil kembali.';
+        info.classList.add('giliran');
+      } else if (a.sisa === 0) {
+        info.textContent = 'Anda berikutnya. Mohon bersiap di klinik.';
+      } else {
+        info.textContent = 'Masih ada ' + a.sisa + ' nomor sebelum Anda.';
+      }
+      $('btn-batal').hidden = a.status === 'dipanggil';
+    }
+
+    async function muatPoli() {
+      const daftar = await (await fetch('/api/poli-dokter')).json();
+      $('pilih-poli').innerHTML = '';
+      daftar.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        let teks = p.poli + ' - ' + p.dokter;
+        if (p.status === 'libur') { teks += ' (libur)'; opt.disabled = true; }
+        else if (p.status === 'penuh') { teks += ' (kuota habis)'; opt.disabled = true; }
+        else { teks += ' (sisa ' + p.sisa + ')'; }
+        opt.textContent = teks;
+        $('pilih-poli').appendChild(opt);
+      });
+      const pertama = Array.from($('pilih-poli').options).find((o) => !o.disabled);
+      if (pertama) pertama.selected = true;
+      $('btn-ambil').disabled = !pertama;
+    }
+
+    $('btn-ambil').addEventListener('click', async () => {
+      $('pesan').textContent = '';
+      const res = await fetch('/api/antrean', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ poli_id: $('pilih-poli').value }),
+      });
+      const data = await res.json();
+      if (!res.ok) $('pesan').textContent = data.pesan;
+      muat();
+    });
+
+    $('btn-batal').addEventListener('click', async () => {
+      if (!confirm('Batalkan antrean ini?')) return;
+      await fetch('/api/antrean/' + antreanId + '/batal', { method: 'POST' });
+      muat();
+    });
+
+    const NAMA_STATUS = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', dilewati: 'Dilewati', selesai: 'Selesai', batal: 'Batal' };
+    let batasRiwayat = 10;
+
+    function tanggalIndonesia(teks) {
+      const [t, b, h] = teks.split('-').map(Number);
+      return new Date(t, b - 1, h).toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      });
+    }
+
+    async function muatRiwayat() {
+      try {
+        const res = await fetch('/api/antrean/riwayat?batas=' + batasRiwayat);
+        if (!res.ok) throw new Error('gagal');
+        const { data, ada_lagi } = await res.json();
+
+        const daftar = $('daftar-riwayat');
+        daftar.innerHTML = '';
+        data.forEach((r) => {
+          const li = document.createElement('li');
+          li.className = 'item-riwayat';
+
+          const kiri = document.createElement('div');
+          const nomor = document.createElement('strong');
+          nomor.textContent = format(r.kode, r.nomor);
+          const info = document.createElement('small');
+          info.textContent = r.poli + ' · ' + tanggalIndonesia(r.tanggal);
+          kiri.appendChild(nomor);
+          kiri.appendChild(info);
+
+          const lencana = document.createElement('span');
+          lencana.className = 'status-riwayat s-' + r.status;
+          lencana.textContent = NAMA_STATUS[r.status];
+
+          li.appendChild(kiri);
+          li.appendChild(lencana);
+          daftar.appendChild(li);
+        });
+
+        daftar.hidden = data.length === 0;
+        $('riwayat-kosong').textContent = 'Belum ada riwayat antrean.';
+        $('riwayat-kosong').hidden = data.length > 0;
+        $('btn-lagi').hidden = !ada_lagi;
+      } catch (err) {
+        $('riwayat-kosong').textContent = 'Riwayat belum bisa dimuat.';
+        $('riwayat-kosong').hidden = false;
+      }
+    }
+
+    $('btn-lagi').addEventListener('click', () => {
+      batasRiwayat += 10;
+      muatRiwayat();
+    });
+
+    fetch('/api/me').then((r) => r.json()).then((u) => {
+      $('nama').textContent = 'Halo, ' + u.name;
+    });
+
+    muat();
+    // Segarkan otomatis tiap 10 detik, hanya saat kartu antrean tampil
+    setInterval(() => { if (antreanId) muat(); }, 10000);
+  </script>
+</body>
+</html>

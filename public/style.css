@@ -1,0 +1,63 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #12263f; min-height: 100vh; }
+
+.layout { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 100vh; }
+
+/* Panel kiri */
+.kiri { background: #569dc9; color: #fff; padding: 40px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+.logo span { background: #f9c744; color: #12263f; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; }
+.kiri h1 { font-size: 34px; line-height: 1.25; max-width: 480px; }
+.kiri p { margin-top: 12px; font-size: 14px; opacity: .9; max-width: 420px; }
+
+.kartu { background: #fff; color: #12263f; border-radius: 18px; padding: 22px; margin-top: 28px; max-width: 360px; box-shadow: 0 12px 30px rgba(0,0,0,.15); }
+.kartu small { font-size: 12px; }
+.kartu .nomor { font-size: 48px; font-weight: 800; margin: 6px 0 14px; }
+.kartu .baris { display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid #e5ecf2; padding-top: 12px; }
+.badge { float: right; background: #f9c744; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+.footer-kiri { font-size: 11px; opacity: .8; }
+
+/* Panel kanan */
+.kanan { display: flex; align-items: center; justify-content: center; padding: 40px; }
+.form { width: 100%; max-width: 380px; }
+.form h2 { font-size: 26px; }
+.form .sub { font-size: 13px; color: #5b6b7d; margin: 6px 0 28px; }
+
+.btn-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 13px; border: 1px solid #cfd8e1; border-radius: 10px; background: #fff; color: #12263f; font-size: 14px; font-weight: 600; text-decoration: none; }
+.btn-google:hover { background: #f4f8fb; }
+.btn-google:focus-visible { outline: 3px solid #569dc9; outline-offset: 2px; }
+.btn-google svg { width: 18px; height: 18px; }
+
+.error { background: #fdecea; color: #9b2c2c; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+.catatan { font-size: 12px; color: #5b6b7d; margin-top: 18px; }
+
+/* Dashboard */
+.dash { max-width: 520px; margin: 80px auto; padding: 0 24px; text-align: center; }
+.dash img { width: 88px; height: 88px; border-radius: 50%; margin-bottom: 16px; }
+.dash h2 { margin-bottom: 4px; }
+.dash p { color: #5b6b7d; font-size: 14px; margin-bottom: 24px; }
+.dash a { display: inline-block; background: #569dc9; color: #fff; padding: 11px 22px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .kiri { padding: 28px 24px; gap: 28px; }
+  .kiri h1 { font-size: 26px; }
+  .footer-kiri { display: none; }
+}
+
+/* Form daftar & masuk */
+.medan { margin-bottom: 14px; }
+.medan label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.medan input { width: 100%; padding: 12px 14px; border: 1px solid #cfd8e1; border-radius: 10px; font: inherit; font-size: 14px; color: #12263f; background: #fff; }
+.medan input::placeholder { color: #8a98a8; }
+.medan input:focus-visible { outline: 3px solid #569dc9; outline-offset: 1px; border-color: #569dc9; }
+.setuju { display: flex; gap: 10px; align-items: flex-start; font-size: 12px; color: #5b6b7d; margin: 6px 0 18px; }
+.setuju input { margin-top: 2px; width: 16px; height: 16px; accent-color: #569dc9; flex: none; }
+.btn-utama { width: 100%; padding: 13px; border: 0; border-radius: 10px; background: #569dc9; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn-utama:hover:not(:disabled) { background: #4a8dba; }
+.btn-utama:disabled { opacity: .6; cursor: wait; }
+.btn-utama:focus-visible { outline: 3px solid #12263f; outline-offset: 2px; }
+.pemisah { display: flex; align-items: center; gap: 12px; color: #8a98a8; font-size: 12px; margin: 18px 0; }
+.pemisah::before, .pemisah::after { content: ""; flex: 1; height: 1px; background: #e1e8ef; }
+.tautan { font-size: 12px; color: #5b6b7d; margin-top: 8px; }
+.tautan a { color: #2c5f86; font-weight: 700; }

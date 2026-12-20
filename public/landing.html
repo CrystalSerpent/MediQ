@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedQ - Datang saat giliranmu</title>
+  <meta name="description" content="Ambil nomor antrian klinik dari mana saja, pantau nomor yang sedang dipanggil, lalu datang tepat waktu.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --biru: #569dc9;
+      --biru-muda: #eaf2f9;
+      --kuning: #ffc94d;
+      --navy: #12263f;
+      --abu: #5b6b7d;
+      --garis: #e1e8ef;
+      --krem: #fdf6e7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { font-family: "Manrope", system-ui, sans-serif; color: var(--navy); line-height: 1.5; background: #fff; }
+    a { color: inherit; }
+    .wadah { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h2 { font-size: clamp(26px, 3.4vw, 32px); line-height: 1.2; }
+    .sub { color: var(--abu); font-size: 14px; max-width: 520px; margin-top: 8px; }
+
+    .btn { display: inline-block; padding: 11px 20px; border-radius: 99px; font: inherit; font-weight: 700; font-size: 13px; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+    .btn-kuning { background: var(--kuning); color: var(--navy); }
+    .btn-kuning:hover { background: #ffbd29; }
+    .btn-garis { border-color: rgba(255,255,255,.75); color: #fff; }
+    .btn-garis:hover { background: rgba(255,255,255,.12); }
+    a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+    .hero a:focus-visible, .cta a:focus-visible { outline-color: #fff; }
+
+    /* Hero */
+    .hero { background: var(--biru); color: #fff; overflow: hidden; }
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; text-decoration: none; }
+    .logo span { background: var(--kuning); color: var(--navy); width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; }
+    .nav-menu { display: flex; align-items: center; gap: 24px; font-size: 13px; font-weight: 600; }
+    .nav-menu a { text-decoration: none; }
+    .nav-menu > a:not(.btn):hover { text-decoration: underline; }
+    .hero-isi { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: end; }
+    .hero-teks { padding: 40px 0 56px; }
+    .hero h1 { font-size: clamp(42px, 6.2vw, 68px); line-height: 1.04; font-weight: 700; letter-spacing: -.5px; }
+    .hero-teks .isi { max-width: 400px; margin: 18px 0 24px; font-size: 14px; opacity: .95; }
+    .aksi { display: flex; gap: 12px; flex-wrap: wrap; }
+    .statistik { display: flex; gap: 32px; margin-top: 36px; flex-wrap: wrap; }
+    .statistik strong { display: block; font-size: 20px; font-weight: 700; }
+    .statistik span { display: block; font-size: 11px; opacity: .9; max-width: 120px; }
+    .hero-foto { justify-self: end; align-self: end; }
+    .hero-foto img { display: block; max-width: 100%; max-height: 440px; object-fit: contain; }
+
+    /* Menu profil di pojok kanan atas */
+    .profil-menu { position: relative; }
+    .profil-btn { display: flex; align-items: center; gap: 8px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.75); border-radius: 99px; padding: 4px 12px 4px 4px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .profil-btn:hover { background: rgba(255,255,255,.14); }
+    .avatar-nav { width: 28px; height: 28px; border-radius: 50%; background: var(--kuning); color: var(--navy); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+    .nama-nav { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profil-btn svg { width: 12px; height: 12px; }
+    .profil-daftar { position: absolute; right: 0; top: calc(100% + 8px); min-width: 230px; background: #fff; color: var(--navy); border-radius: 14px; box-shadow: 0 12px 30px rgba(18,38,63,.22); padding: 8px; z-index: 20; }
+    .profil-daftar[hidden] { display: none; }
+    .profil-info { padding: 10px 12px; border-bottom: 1px solid var(--garis); margin-bottom: 6px; }
+    .profil-info strong { display: block; font-size: 13px; }
+    .profil-info small { font-size: 12px; color: var(--abu); overflow-wrap: anywhere; }
+    .profil-daftar a { display: block; padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; color: var(--navy); }
+    .profil-daftar a:hover { background: #f0f5f9; }
+    .profil-daftar a:focus-visible { outline-color: var(--navy); }
+
+    /* Cara kerja */
+    .bagian { padding: 72px 0; }
+    .langkah { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; position: relative; margin-top: 36px; }
+    .langkah::before { content: ""; position: absolute; top: 15px; left: 16px; right: 12%; height: 3px; background: #ffd980; }
+    .bulat { width: 32px; height: 32px; border-radius: 50%; background: var(--kuning); display: grid; place-items: center; font-weight: 800; font-size: 13px; position: relative; margin-bottom: 18px; }
+    .langkah h3 { font-size: 14px; margin-bottom: 6px; }
+    .langkah p { font-size: 12.5px; color: var(--abu); }
+
+    /* Cek status */
+    .cek { background: var(--biru-muda); border-radius: 28px; padding: 40px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px; align-items: start; }
+    .cek h2 { font-size: 28px; }
+    .cek label { display: block; font-size: 12px; font-weight: 700; margin: 22px 0 6px; }
+    .cek-form { display: flex; gap: 10px; }
+    .cek-form input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid #cfd8e1; border-radius: 10px; font: inherit; font-size: 14px; background: #fff; }
+    .cek-form button { border: 0; }
+    .petunjuk { font-size: 12px; color: var(--abu); margin-top: 8px; }
+    .galat { font-size: 13px; color: #9b2c2c; margin-top: 10px; min-height: 18px; }
+    .kartu-status { background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 6px 20px rgba(18,38,63,.08); }
+    .kartu-atas { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .kartu-atas small { font-size: 11px; color: var(--abu); }
+    .kartu-nomor { font-size: 34px; font-weight: 800; line-height: 1.15; }
+    .baris-info { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 11px 0; border-top: 1px solid var(--garis); }
+    .baris-info span { color: var(--abu); }
+    .baris-info strong { text-align: right; }
+    .kartu-info { margin-top: 6px; background: #fff6e3; padding: 12px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700; }
+    .contoh { font-size: 11px; color: var(--abu); margin-top: 10px; }
+    .lencana { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .s-menunggu  { background: #dfeaf3; color: #2c5f86; }
+    .s-dipanggil { background: #ffe9a8; color: #6b4a00; }
+    .s-dilewati  { background: #ffe1c2; color: #8a4300; }
+    .s-selesai   { background: #d9f5e3; color: #1e6b3c; }
+    .s-batal     { background: #eceff3; color: #4a5565; }
+    .legenda { list-style: none; margin-top: 18px; display: grid; gap: 10px; }
+    .legenda li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; font-size: 12px; color: var(--abu); }
+
+    /* Tabel poli */
+    .tabel-wrap { overflow-x: auto; margin-top: 28px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+    th { text-align: left; font-size: 12px; color: var(--abu); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--garis); }
+    td { padding: 16px 12px; border-bottom: 1px solid var(--garis); vertical-align: middle; }
+    .poli-nama { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+    .poli-nama i { font-style: normal; width: 26px; height: 26px; border-radius: 8px; background: var(--biru-muda); color: #2c5f86; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+    .kuota { display: flex; align-items: center; gap: 8px; }
+    .k-tersedia { background: #d9f5e3; color: #1e6b3c; }
+    .k-hampir   { background: #ffeeb8; color: #7a5200; }
+    .k-penuh, .k-libur { background: #eceff3; color: #4a5565; }
+    td.kanan { text-align: right; font-size: 12px; color: var(--abu); }
+    .catatan { font-size: 12px; color: var(--abu); margin-top: 14px; }
+
+    /* FAQ */
+    .faq-wadah { background: var(--krem); border-radius: 28px; padding: 56px 48px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: start; }
+    details { border-bottom: 1px solid #eadfc4; padding: 14px 0; }
+    details:first-child { padding-top: 0; }
+    summary { cursor: pointer; font-weight: 700; font-size: 14px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: ""; width: 7px; height: 7px; flex: none; margin-top: 5px; border-right: 2px solid var(--abu); border-bottom: 2px solid var(--abu); transform: rotate(45deg); transition: transform .2s; }
+    details[open] summary::after { transform: rotate(-135deg); }
+    details p { margin-top: 8px; font-size: 13px; color: #4a5a6b; }
+    .faq-link { display: inline-block; margin-top: 16px; font-size: 13px; font-weight: 700; color: #2c5f86; }
+
+    /* CTA & footer */
+    .cta { background: var(--biru); color: #fff; border-radius: 28px; padding: 44px 48px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .cta h2 { font-size: clamp(26px, 3.4vw, 32px); max-width: 420px; }
+    footer { padding: 40px 0 48px; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 32px; font-size: 12px; color: var(--abu); }
+    footer .logo { color: var(--navy); margin-bottom: 8px; }
+    footer ul { list-style: none; display: grid; gap: 10px; }
+    footer ul a { text-decoration: none; font-size: 13px; color: var(--navy); }
+    footer ul a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .hero-isi { grid-template-columns: 1fr; }
+      .hero-teks { padding-bottom: 24px; }
+      .hero-foto { justify-self: center; }
+      .langkah { grid-template-columns: repeat(2, 1fr); }
+      .langkah::before { display: none; }
+      .cek, .faq-wadah { grid-template-columns: 1fr; padding: 32px 24px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cta { padding: 32px 24px; }
+    }
+    @media (max-width: 640px) {
+      .nav-menu > a:not(.btn) { display: none; }
+      .nama-nav { display: none; }
+      .langkah { grid-template-columns: 1fr; }
+      .cek-form { flex-direction: column; }
+      .bagian { padding: 48px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="wadah">
+      <nav class="nav" aria-label="Menu utama">
+        <a class="logo" href="/"><span>M</span> MedQ</a>
+        <div class="nav-menu">
+          <a href="#cara-kerja">Cara Kerja</a>
+          <a href="#poli">Poli &amp; Dokter</a>
+          <a href="#cek">Cek Antrian</a>
+          <div class="profil-menu">
+            <button class="profil-btn" id="profil-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="profil-daftar">
+              <span class="avatar-nav" id="avatar-nav" aria-hidden="true">?</span>
+              <span class="nama-nav" id="nama-nav">Profil</span>
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5l4 4 4-4"/></svg>
+            </button>
+            <div class="profil-daftar" id="profil-daftar" hidden>
+              <div class="profil-info"><strong id="menu-nama"></strong><small id="menu-email"></small></div>
+              <a href="/profil">Profil saya</a>
+              <a href="/dashboard" id="menu-dashboard">Antrean saya</a>
+              <a href="/admin" id="menu-admin" hidden>Panel admin</a>
+              <a href="/logout">Keluar</a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <div class="hero-isi">
+        <div class="hero-teks">
+          <h1>Datang Saat Giliranmu.</h1>
+          <p class="isi">Ambil nomor antrian dari mana saja, pantau nomor yang sedang dipanggil, lalu datang ke klinik tepat waktu.</p>
+          <div class="aksi">
+            <a class="btn btn-kuning" href="/dashboard">Ambil Nomor Antrian</a>
+            <a class="btn btn-garis" href="#cek">Cek Status Antrian</a>
+          </div>
+          <div class="statistik">
+            <div><strong>4 langkah</strong><span>Ambil nomor dari HP</span></div>
+            <div><strong>5 status</strong><span>Antrian bisa dipantau</span></div>
+            <div><strong>1 antrian</strong><span>Online &amp; walk-in jadi satu</span></div>
+          </div>
+        </div>
+        <!-- Simpan fotomu sebagai public/hero.jpg (atau .png, ubah nama di bawah). Kalau belum ada, bagian ini otomatis hilang. -->
+        <div class="hero-foto">
+          <img src="hero.jpg" alt="Dokter berbincang dengan pasien" onerror="this.parentNode.remove()">
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- CARA KERJA -->
+    <section class="bagian" id="cara-kerja">
+      <div class="wadah">
+        <h2>Cara kerja MedQ</h2>
+        <p class="sub">Empat langkah dari rumah sampai ruang periksa. Kamu cukup datang saat giliranmu sudah dekat.</p>
+        <div class="langkah">
+          <div>
+            <div class="bulat">1</div>
+            <h3>Pilih poli, dokter, dan jadwal</h3>
+            <p>Lihat dokter yang praktik hari ini beserta status kuotanya.</p>
+          </div>
+          <div>
+            <div class="bulat">2</div>
+            <h3>Isi data diri</h3>
+            <p>NIK atau No. RM, nama, dan nomor WhatsApp. Tidak perlu antre di loket.</p>
+          </div>
+          <div>
+            <div class="bulat">3</div>
+            <h3>Terima tiket</h3>
+            <p>Nomor antrian seperti <strong>A-015</strong> langsung muncul, lengkap dengan poli, dokter, dan jamnya.</p>
+          </div>
+          <div>
+            <div class="bulat">4</div>
+            <h3>Pantau, lalu berangkat</h3>
+            <p>Lihat nomor yang sedang dipanggil dan sisa antrian dari HP. Berangkat saat giliranmu sudah dekat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CEK STATUS -->
+    <section id="cek">
+      <div class="wadah">
+        <div class="cek">
+          <div>
+            <h2>Cek status antrianmu</h2>
+            <p class="sub">Masukkan nomor di tiketmu untuk melihat nomor yang sedang dipanggil dan berapa orang lagi sebelum giliranmu.</p>
+
+            <form id="form-cek">
+              <label for="nomor">Nomor antrian</label>
+              <div class="cek-form">
+                <input id="nomor" name="nomor" type="text" placeholder="Contoh: A-015" autocomplete="off" maxlength="6" required>
+                <button class="btn btn-kuning" type="submit">Cek status</button>
+              </div>
+              <p class="galat" id="galat" role="alert"></p>
+            </form>
+            <p class="petunjuk">Masukkan nomor yang kamu dapat hari ini, misalnya <strong>A-001</strong>.</p>
+          </div>
+
+          <div>
+            <div class="kartu-status" aria-live="polite">
+              <div class="kartu-atas">
+                <div>
+                  <small>Nomor kamu</small>
+                  <div class="kartu-nomor" id="k-nomor">A-015</div>
+                </div>
+                <span class="lencana s-menunggu" id="k-badge">Menunggu</span>
+              </div>
+              <div class="baris-info"><span>Poli</span><strong id="k-poli">Poli Umum</strong></div>
+              <div class="baris-info"><span>Sedang dipanggil</span><strong id="k-dipanggil">A-012</strong></div>
+              <div class="baris-info"><span>Sisa antrian</span><strong id="k-sisa">3 orang lagi</strong></div>
+              <div class="baris-info"><span>Estimasi</span><strong id="k-estimasi">±15 menit</strong></div>
+              <p class="kartu-info" id="k-info">Berangkat sekarang supaya tepat waktu saat giliranmu.</p>
+            </div>
+            <p class="contoh" id="k-contoh">Contoh tampilan. Masukkan nomor aslimu untuk melihat data terbaru.</p>
+
+            <ul class="legenda">
+              <li><span class="lencana s-menunggu">Menunggu</span> Nomor sudah diambil, belum dipanggil.</li>
+              <li><span class="lencana s-dipanggil">Dipanggil</span> Giliranmu sekarang, menuju ruang periksa.</li>
+              <li><span class="lencana s-dilewati">Dilewati</span> Kamu belum hadir saat dipanggil. Nomormu masih bisa dipanggil lagi.</li>
+              <li><span class="lencana s-selesai">Selesai</span> Pemeriksaan sudah selesai.</li>
+              <li><span class="lencana s-batal">Batal</span> Antrian dibatalkan olehmu.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLI & DOKTER -->
+    <section class="bagian" id="poli">
+      <div class="wadah">
+        <h2>Poli &amp; dokter hari ini</h2>
+        <p class="sub">Pilih poli yang kuotanya masih tersedia. Pendaftaran ditutup saat kuota habis atau dokter libur.</p>
+        <div class="tabel-wrap">
+          <table>
+            <thead>
+              <tr><th>Poli</th><th>Dokter</th><th>Jam praktik</th><th>Kuota</th><th></th></tr>
+            </thead>
+            <tbody id="isi-poli"><tr><td colspan="5">Memuat jadwal...</td></tr></tbody>
+          </table>
+        </div>
+        <p class="catatan">Kuota dihitung dari nomor antrian yang sudah diambil hari ini dan diperbarui otomatis.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wadah">
+        <div class="faq-wadah">
+          <div>
+            <h2>Pertanyaan umum</h2>
+            <p class="sub">Belum terjawab? Tanyakan ke petugas pendaftaran di klinik.</p>
+          </div>
+          <div>
+            <details open>
+              <summary>Bagaimana kalau aku terlambat saat nomorku dipanggil?</summary>
+              <p>Petugas akan memanggil ulang nomormu. Kalau kamu tetap belum hadir, nomormu ditandai <strong>Dilewati</strong>, tapi masih bisa dipanggil kembali. Begitu tiba, lapor ke petugas.</p>
+            </details>
+            <details>
+              <summary>Aku datang langsung tanpa daftar online. Bisa?</summary>
+              <p>Bisa. Petugas akan mendaftarkanmu ke antrian yang sama dengan pasien yang daftar online.</p>
+            </details>
+            <details>
+              <summary>Kenapa pendaftaranku ditolak?</summary>
+              <p>Ada tiga kemungkinan: kuota poli sudah habis, dokter sedang libur, atau kamu sudah punya antrian aktif di hari yang sama.</p>
+            </details>
+            <details>
+              <summary>Bisakah aku membatalkan antrian?</summary>
+              <p>Bisa. Setelah dibatalkan, status antrianmu menjadi <strong>Batal</strong> dan kuotanya kembali tersedia untuk pasien lain.</p>
+            </details>
+            <details>
+              <summary>Apakah ada notifikasi WhatsApp?</summary>
+              <p>Belum. Notifikasi saat giliranmu hampir tiba sedang direncanakan. Untuk sekarang, pantau lewat halaman Cek Status Antrian.</p>
+            </details>
+            <details>
+              <summary>Siapa yang bisa melihat rekam medisku?</summary>
+              <p>Hanya kamu dan dokter yang memeriksamu, setelah masuk ke akun. Riwayat resep dan diagnosis tidak ditampilkan ke pihak lain.</p>
+            </details>
+            <a class="faq-link" href="#cek">Cek status antrian</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="bagian">
+      <div class="wadah">
+        <div class="cta">
+          <h2>Ambil nomormu sekarang, datang saat giliranmu.</h2>
+          <div class="aksi">
+            <a class="btn btn-kuning" href="/dashboard">Ambil Nomor Antrian</a>
+            <a class="btn btn-garis" href="#cek">Cek Status Antrian</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wadah">
+      <div class="footer-grid">
+        <div>
+          <a class="logo" href="/"><span>M</span> MedQ</a>
+          <p>Sistem antrian klinik berbasis web.</p>
+        </div>
+        <ul>
+          <li><a href="#cara-kerja">Cara Kerja</a></li>
+          <li><a href="#poli">Poli &amp; Dokter</a></li>
+          <li><a href="#cek">Cek Antrian</a></li>
+          <li><a href="#faq">Pertanyaan Umum</a></li>
+        </ul>
+        <p>Proyek mata kuliah PABW · Kelompok MedQ.<br>Jadwal dan kuota diperbarui otomatis dari data klinik.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const NAMA_STATUS = { menunggu: 'Menunggu', dipanggil: 'Dipanggil', dilewati: 'Dilewati', selesai: 'Selesai', batal: 'Batal' };
+
+    function format(kode, nomor) {
+      return kode + '-' + String(nomor).padStart(3, '0');
+    }
+
+    $('form-cek').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('galat').textContent = '';
+      const nilai = $('nomor').value.trim();
+      if (!nilai) return;
+
+      try {
+        const res = await fetch('/api/cek?nomor=' + encodeURIComponent(nilai));
+        const d = await res.json();
+        if (!res.ok) {
+          $('galat').textContent = d.pesan;
+          return;
+        }
+
+        $('k-nomor').textContent = format(d.kode, d.nomor);
+        $('k-poli').textContent = d.poli;
+        $('k-dipanggil').textContent = d.dipanggil ? format(d.kode, d.dipanggil) : '-';
+
+        const badge = $('k-badge');
+        badge.textContent = NAMA_STATUS[d.status];
+        badge.className = 'lencana s-' + d.status;
+
+        if (d.status === 'menunggu') {
+          $('k-sisa').textContent = d.sisa + ' orang lagi';
+          $('k-estimasi').textContent = '±' + (d.sisa * 5) + ' menit';
+          $('k-info').textContent = d.sisa === 0
+            ? 'Kamu berikutnya. Mohon segera bersiap di klinik.'
+            : 'Berangkat sekarang supaya tepat waktu saat giliranmu.';
+        } else {
+          $('k-sisa').textContent = '-';
+          $('k-estimasi').textContent = '-';
+          $('k-info').textContent = {
+            dipanggil: 'Giliranmu sekarang. Silakan menuju ruang poli.',
+            dilewati: 'Kamu belum hadir saat dipanggil. Segera lapor ke petugas agar dipanggil lagi.',
+            selesai: 'Pemeriksaan sudah selesai.',
+            batal: 'Antrian ini sudah dibatalkan.',
+          }[d.status];
+        }
+        $('k-contoh').textContent = 'Data diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + '. Estimasi dihitung 5 menit per pasien.';
+      } catch (err) {
+        $('galat').textContent = 'Tidak bisa terhubung ke server. Coba lagi.';
+      }
+    });
+    const LABEL_KUOTA = { tersedia: 'Tersedia', hampir: 'Hampir penuh', penuh: 'Penuh', libur: 'Libur' };
+
+    function elemen(tag, teks, kelas) {
+      const el = document.createElement(tag);
+      if (teks !== undefined) el.textContent = teks;
+      if (kelas) el.className = kelas;
+      return el;
+    }
+
+    async function muatPoli() {
+      const tbody = $('isi-poli');
+      try {
+        const res = await fetch('/api/poli-dokter');
+        if (!res.ok) throw new Error('gagal');
+        const daftar = await res.json();
+        tbody.innerHTML = '';
+        daftar.forEach((p) => {
+          const tr = document.createElement('tr');
+
+          const tdPoli = document.createElement('td');
+          const wrap = elemen('div', undefined, 'poli-nama');
+          wrap.appendChild(elemen('i', p.kode));
+          wrap.appendChild(document.createTextNode(p.poli));
+          tdPoli.appendChild(wrap);
+          tr.appendChild(tdPoli);
+
+          tr.appendChild(elemen('td', p.dokter));
+          tr.appendChild(elemen('td', p.status === 'libur' ? 'Libur hari ini' : p.mulai + '–' + p.selesai));
+
+          const tdKuota = document.createElement('td');
+          const kuota = elemen('div', undefined, 'kuota');
+          kuota.appendChild(elemen('span', LABEL_KUOTA[p.status], 'lencana k-' + p.status));
+          kuota.appendChild(document.createTextNode(p.status === 'libur' ? '—' : p.sisa + ' dari ' + p.kuota));
+          tdKuota.appendChild(kuota);
+          tr.appendChild(tdKuota);
+
+          const tdAksi = document.createElement('td');
+          if (p.status === 'tersedia' || p.status === 'hampir') {
+            tdAksi.style.textAlign = 'right';
+            const a = elemen('a', 'Ambil nomor', 'btn btn-kuning');
+            a.href = '/dashboard';
+            tdAksi.appendChild(a);
+          } else {
+            tdAksi.className = 'kanan';
+            tdAksi.textContent = p.status === 'penuh' ? 'Kuota habis' : 'Dokter libur';
+          }
+          tr.appendChild(tdAksi);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        const td = elemen('td', 'Jadwal belum bisa dimuat. Coba muat ulang halaman.');
+        td.colSpan = 5;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+    muatPoli();
+
+    // ---------- Menu profil di pojok kanan atas ----------
+    (function () {
+      const tombol = $('profil-btn');
+      const daftar = $('profil-daftar');
+
+      function tutup() {
+        daftar.hidden = true;
+        tombol.setAttribute('aria-expanded', 'false');
+      }
+      tombol.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const buka = daftar.hidden;
+        daftar.hidden = !buka;
+        tombol.setAttribute('aria-expanded', buka ? 'true' : 'false');
+      });
+      document.addEventListener('click', (e) => { if (!daftar.contains(e.target)) tutup(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !daftar.hidden) { tutup(); tombol.focus(); }
+      });
+
+      fetch('/api/me')
+        .then((r) => {
+          if (r.status === 401) { location.href = '/login.html'; throw new Error('belum masuk'); }
+          return r.json();
+        })
+        .then((u) => {
+          const huruf = u.name.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase();
+          $('avatar-nav').textContent = huruf || '?';
+          $('nama-nav').textContent = u.name;
+          $('menu-nama').textContent = u.name;
+          $('menu-email').textContent = u.email;
+          const admin = u.role === 'admin';
+          $('menu-admin').hidden = !admin;
+          $('menu-dashboard').hidden = admin;
+        })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>

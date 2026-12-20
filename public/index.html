@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buat akun pasien - MedQ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="layout">
+    <section class="kiri">
+      <div>
+        <div class="logo"><span>+</span> MedQ</div>
+      </div>
+
+      <div>
+        <h1>Ambil nomor antrean dari rumah, datang saat giliran hampir tiba.</h1>
+        <p>Buat akun sekali, lalu pilih poli dan dokter tanpa antre di loket.</p>
+
+        <div class="kartu">
+          <small>Nomor antrean Anda <span class="badge">Contoh tampilan</span></small>
+          <div class="nomor">A-012</div>
+          <div class="baris">
+            <div><small>Sedang dipanggil</small><br><strong>A-009</strong></div>
+            <div style="text-align:right"><small>Sisa antrean</small><br><strong>3 nomor</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-kiri">MedQ – Sistem antrean klinik</div>
+    </section>
+
+    <section class="kanan">
+      <div class="form">
+        <h2>Buat akun pasien</h2>
+        <p class="sub">Isi data berikut untuk mulai mendaftar antrean online.</p>
+
+        <div id="galat" class="error" role="alert" hidden></div>
+
+        <form id="form-daftar" novalidate>
+          <div class="medan">
+            <label for="nama">Nama lengkap</label>
+            <input id="nama" type="text" placeholder="Masukkan nama lengkap" autocomplete="name" maxlength="100" required>
+          </div>
+          <div class="medan">
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="nama@email.com" autocomplete="email" maxlength="100" required>
+          </div>
+          <div class="medan">
+            <label for="password">Kata sandi</label>
+            <input id="password" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password" required>
+          </div>
+          <div class="medan">
+            <label for="konfirmasi">Konfirmasi kata sandi</label>
+            <input id="konfirmasi" type="password" placeholder="Ulangi kata sandi" autocomplete="new-password" required>
+          </div>
+          <label class="setuju">
+            <input id="setuju" type="checkbox">
+            <span>Saya setuju dengan Syarat dan Ketentuan serta Kebijakan Privasi MedQ.</span>
+          </label>
+          <button id="btn-daftar" class="btn-utama" type="submit">Daftar</button>
+        </form>
+
+        <div class="pemisah">atau</div>
+
+        <a class="btn-google" href="/auth/google">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/>
+            <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.2z"/>
+            <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/>
+          </svg>
+          Lanjutkan dengan Google
+        </a>
+
+        <p class="tautan">Sudah punya akun? <a href="/login.html">Masuk</a></p>
+        <p class="tautan">Petugas klinik? <a href="/login.html?peran=admin">Masuk sebagai admin</a></p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function tampilGalat(teks) {
+      $('galat').textContent = teks;
+      $('galat').hidden = false;
+    }
+
+    if (new URLSearchParams(location.search).get('error')) {
+      tampilGalat('Login Google gagal. Coba lagi.');
+    }
+
+    $('form-daftar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('galat').hidden = true;
+
+      const data = {
+        nama: $('nama').value.trim(),
+        email: $('email').value.trim(),
+        password: $('password').value,
+        konfirmasi: $('konfirmasi').value,
+        setuju: $('setuju').checked,
+      };
+
+      if (data.nama.length < 2) return tampilGalat('Nama lengkap wajib diisi.');
+      if (!data.email) return tampilGalat('Email wajib diisi.');
+      if (data.password.length < 8) return tampilGalat('Kata sandi minimal 8 karakter.');
+      if (data.password !== data.konfirmasi) return tampilGalat('Konfirmasi kata sandi tidak sama.');
+      if (!data.setuju) return tampilGalat('Kamu perlu menyetujui Syarat dan Ketentuan.');
+
+      $('btn-daftar').disabled = true;
+      try {
+        const res = await fetch('/auth/daftar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const hasil = await res.json();
+        if (res.ok) {
+          location.href = hasil.redirect;
+          return;
+        }
+        tampilGalat(hasil.pesan);
+      } catch (err) {
+        tampilGalat('Tidak bisa terhubung ke server. Coba lagi.');
+      }
+      $('btn-daftar').disabled = false;
+    });
+  </script>
+</body>
+</html>

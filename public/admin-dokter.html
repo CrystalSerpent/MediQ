@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jadwal dokter - MedQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --biru: #569dc9; --navy: #12263f; --abu: #5b6b7d; --garis: #e1e8ef; --kuning: #ffc94d; --bg: #f4f7fa; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Manrope", system-ui, sans-serif; color: var(--navy); background: var(--bg); line-height: 1.45; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible, [role="tab"]:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+    /* Sidebar */
+    .samping { background: #fff; border-right: 1px solid var(--garis); padding: 20px 14px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
+    .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; padding: 0 8px; }
+    .logo .m { background: var(--kuning); width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font-size: 14px; }
+    .logo .peran { font-size: 10px; background: #dfeaf3; color: #2c5f86; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+    .menu { display: grid; gap: 4px; }
+    .menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--navy); text-decoration: none; font-size: 13px; font-weight: 600; }
+    .menu a:hover { background: #f0f5f9; }
+    .menu a[aria-current="page"] { background: #e8f1f8; color: #1f5f8b; }
+    .menu svg { width: 16px; height: 16px; flex: none; }
+    .bawah { margin-top: auto; border-top: 1px solid var(--garis); padding-top: 14px; display: grid; gap: 10px; }
+    .pengguna { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+    .pengguna strong { display: block; font-size: 12px; }
+    .pengguna small { font-size: 11px; color: var(--abu); }
+    .tautan-bawah { display: flex; gap: 14px; padding: 0 4px; font-size: 12px; font-weight: 700; }
+    .tautan-bawah a { color: #1f5f8b; }
+
+    /* Konten */
+    .utama { padding: 24px 32px 48px; max-width: 1120px; width: 100%; }
+    .tanggal { font-size: 12px; color: var(--abu); margin-bottom: 8px; }
+    h1 { font-size: 28px; line-height: 1.2; }
+    .sub { font-size: 13px; color: var(--abu); margin-top: 4px; }
+
+    .banner { display: flex; align-items: center; gap: 14px; margin: 20px 0 22px; padding: 14px 18px; border-radius: 14px; background: #e9f7ef; border: 1px solid #bfe3cc; color: #1e6b3c; }
+    .banner.galat { background: #fdecea; border-color: #f3c1bb; color: #9b2c2c; }
+    .banner[hidden] { display: none; }
+    .banner .ikon { width: 28px; height: 28px; border-radius: 50%; background: currentColor; display: grid; place-items: center; flex: none; }
+    .banner .ikon span { color: #fff; font-weight: 800; font-size: 14px; }
+    .banner .isi { flex: 1; min-width: 0; }
+    .banner strong { display: block; font-size: 14px; }
+    .banner p { font-size: 12px; }
+    .b-garis { background: #fff; color: inherit; border: 1px solid currentColor; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 700; }
+    .b-garis:hover { background: #f4faf6; }
+
+    .tab-utama { display: flex; gap: 6px; border-bottom: 1px solid var(--garis); margin-bottom: 18px; overflow-x: auto; }
+    .tab-utama button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 14px; font-size: 13px; font-weight: 700; color: var(--abu); display: flex; align-items: center; gap: 8px; white-space: nowrap; margin-bottom: -1px; }
+    .tab-utama button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+    .tab-utama .hitung { background: #e8edf2; color: var(--navy); border-radius: 99px; min-width: 20px; padding: 0 6px; font-size: 11px; line-height: 18px; text-align: center; }
+    [role="tabpanel"][hidden] { display: none; }
+
+    .kartu { background: #fff; border: 1px solid var(--garis); border-radius: 18px; overflow: hidden; }
+    .tabel-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 840px; font-variant-numeric: tabular-nums; }
+    th { text-align: left; font-size: 12px; color: var(--abu); font-weight: 700; padding: 14px 16px; border-bottom: 1px solid var(--garis); white-space: nowrap; }
+    td { padding: 16px; border-bottom: 1px solid #eef2f6; vertical-align: middle; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { display: block; font-size: 13px; }
+    td small { font-size: 12px; color: var(--abu); }
+    .libur-sel { color: var(--abu); }
+    th.hari-ini, td.hari-ini { background: #fffbe6; }
+    th .ini { color: #b45309; }
+    .aksi-sel { text-align: right; }
+    .b-ubah { background: #fff; border: 1px solid var(--garis); border-radius: 10px; padding: 8px 16px; font-size: 12px; font-weight: 700; color: var(--navy); }
+    .b-ubah:hover { background: #f4f8fb; }
+    .kosong { text-align: center; color: var(--abu); padding: 28px 16px; }
+
+    .terbaru { margin-top: 22px; padding: 20px 22px; }
+    .terbaru[hidden] { display: none; }
+    .terbaru-atas { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .terbaru h2 { font-size: 16px; }
+    .terbaru .waktu { font-size: 12px; color: var(--abu); }
+    .terbaru .dok { font-size: 14px; font-weight: 700; margin-top: 12px; }
+    .terbaru .oleh { font-size: 12px; color: var(--abu); margin-top: 2px; }
+    .kelompok { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .kelompok span { color: var(--abu); margin-right: 6px; }
+
+    .riwayat { list-style: none; display: grid; gap: 12px; }
+    .r-item { background: #fff; border: 1px solid var(--garis); border-radius: 16px; padding: 16px 20px; }
+    .r-atas { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .r-atas strong { font-size: 14px; }
+    .r-atas .waktu, .r-item .oleh { font-size: 12px; color: var(--abu); }
+    .r-detail { list-style: none; margin-top: 10px; display: grid; gap: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .r-detail .panah { color: var(--abu); margin: 0 4px; }
+
+    dialog { border: 0; border-radius: 18px; padding: 24px; width: min(460px, 94vw); color: var(--navy); box-shadow: 0 20px 50px rgba(18,38,63,.25); margin: auto; }
+    dialog::backdrop { background: rgba(18,38,63,.45); }
+    dialog h2 { font-size: 18px; }
+    dialog .sub { margin-bottom: 14px; }
+    .dj-baris { display: grid; grid-template-columns: 70px auto 1fr 1fr; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef2f6; font-size: 13px; }
+    .dj-baris:last-of-type { border-bottom: 0; }
+    .dj-hari { font-weight: 700; }
+    .dj-libur { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--abu); }
+    .dj-libur input { width: 16px; height: 16px; accent-color: var(--biru); }
+    dialog input[type="time"], dialog input[type="number"] { width: 100%; padding: 9px 10px; border: 1px solid #cfd8e1; border-radius: 10px; font: inherit; font-size: 13px; color: var(--navy); background: #fff; }
+    dialog input:disabled { background: #f4f6f8; color: #98a4b1; }
+    dialog label.medan { display: block; font-size: 12px; font-weight: 700; }
+    dialog label.medan input { margin-top: 6px; }
+    .galat-dlg { font-size: 13px; color: #9b2c2c; min-height: 18px; margin-top: 10px; }
+    .dlg-aksi { display: flex; gap: 10px; margin-top: 8px; }
+    .dlg-aksi button { flex: 1; padding: 12px; border-radius: 10px; font-size: 13px; font-weight: 700; }
+    .b-sekunder { background: #fff; border: 1px solid #cfd8e1; color: var(--navy); }
+    .b-utama { background: var(--biru); border: 0; color: #fff; }
+    .b-utama:hover { background: #4a8dba; }
+
+    .tag-libur { display: block; width: max-content; margin-top: 4px; background: #ffe1c2; color: #8a4300; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .alat-libur { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .alat-libur .sub { margin: 0; max-width: 560px; }
+    .b-kuning { background: var(--kuning); color: var(--navy); border: 0; border-radius: 10px; padding: 11px 18px; font-size: 13px; font-weight: 700; }
+    .b-kuning:hover { background: #ffbd29; }
+    dialog label.medan { margin-top: 14px; }
+    dialog input[type="date"], dialog input[type="text"], dialog select { width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px solid #cfd8e1; border-radius: 10px; font: inherit; font-size: 13px; color: var(--navy); background: #fff; }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .samping { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--garis); gap: 12px; }
+      .menu { display: flex; }
+      .bawah { margin: 0 0 0 auto; border: 0; padding: 0; display: flex; align-items: center; gap: 14px; }
+      .utama { padding: 20px 16px 40px; }
+    }
+    @media (max-width: 520px) {
+      .dj-baris { grid-template-columns: 60px auto 1fr; }
+      .dj-baris input[type="time"]:last-child { grid-column: 3; }
+      .banner { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="samping">
+      <div class="logo"><span class="m">M</span> MedQ <span class="peran">Admin</span></div>
+      <nav class="menu" aria-label="Menu admin">
+        <a href="/admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          Antrean
+        </a>
+        <a href="/admin/dokter" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          Jadwal Dokter
+        </a>
+        <a href="/admin/pasien">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 4.5a3.5 3.5 0 0 1 0 7M22 20c0-2.6-1.6-4.3-4-5"/></svg>
+          Pasien
+        </a>
+        <a href="/admin/poli">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 8v6M9 11h6"/></svg>
+          Poli &amp; Dokter
+        </a>
+      </nav>
+      <div class="bawah">
+        <div class="pengguna">
+          <div class="avatar" id="avatar">?</div>
+          <div><strong id="nama-admin">Memuat...</strong><small>Petugas klinik</small></div>
+        </div>
+        <div class="tautan-bawah"><a href="/profil">Profil</a><a href="/">Lihat situs pasien</a><a href="/logout">Keluar</a></div>
+      </div>
+    </aside>
+
+    <main class="utama">
+      <p class="tanggal" id="tanggal"></p>
+      <h1>Jadwal dokter</h1>
+      <p class="sub">Atur jam praktik dan kuota. Setiap perubahan tercatat di riwayat.</p>
+
+      <div class="banner" id="banner" role="status" hidden>
+        <div class="ikon"><span id="b-ikon" aria-hidden="true">✓</span></div>
+        <div class="isi"><strong id="b-judul"></strong><p id="b-teks"></p></div>
+        <button class="b-garis" id="b-riwayat" type="button">Lihat riwayat</button>
+      </div>
+
+      <div class="tab-utama" role="tablist" aria-label="Pengaturan jadwal">
+        <button role="tab" id="tab-jadwal" aria-selected="true" aria-controls="panel-jadwal" type="button">Jadwal mingguan</button>
+        <button role="tab" id="tab-kuota" aria-selected="false" aria-controls="panel-kuota" type="button">Kuota harian</button>
+        <button role="tab" id="tab-libur" aria-selected="false" aria-controls="panel-libur" type="button">Libur <span class="hitung" id="hitung-libur">0</span></button>
+        <button role="tab" id="tab-riwayat" aria-selected="false" aria-controls="panel-riwayat" type="button">Riwayat perubahan <span class="hitung" id="hitung-riwayat">0</span></button>
+      </div>
+
+      <section role="tabpanel" id="panel-jadwal" aria-labelledby="tab-jadwal">
+        <div class="kartu">
+          <div class="tabel-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Dokter</th>
+                  <th scope="col" id="th-1">Sen</th>
+                  <th scope="col" id="th-2">Sel</th>
+                  <th scope="col" id="th-3">Rab</th>
+                  <th scope="col" id="th-4">Kam</th>
+                  <th scope="col" id="th-5">Jum</th>
+                  <th scope="col" id="th-6">Sab</th>
+                  <th scope="col"><span class="sr">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody id="isi-jadwal"><tr><td class="kosong" colspan="8">Memuat jadwal...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="kartu terbaru" id="terbaru" hidden>
+          <div class="terbaru-atas"><h2>Penyimpanan terbaru</h2><span class="waktu" id="t-waktu"></span></div>
+          <p class="dok" id="t-dokter"></p>
+          <p class="oleh" id="t-oleh"></p>
+          <div class="kelompok" id="t-isi"></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-kuota" aria-labelledby="tab-kuota" hidden>
+        <div class="kartu">
+          <div class="tabel-wrap">
+            <table style="min-width:560px">
+              <thead>
+                <tr>
+                  <th scope="col">Dokter</th>
+                  <th scope="col">Kuota per hari</th>
+                  <th scope="col">Terambil hari ini</th>
+                  <th scope="col"><span class="sr">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody id="isi-kuota"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="sub" style="margin-top:12px">Kuota berlaku sama di setiap hari praktik. Nomor yang sudah diambil tetap berlaku walau kuota diturunkan.</p>
+      </section>
+
+      <section role="tabpanel" id="panel-libur" aria-labelledby="tab-libur" hidden>
+        <div class="alat-libur">
+          <p class="sub">Atur libur khusus di luar jadwal mingguan, misalnya libur nasional atau dokter berhalangan. Pasien tidak bisa mengambil nomor pada tanggal itu.</p>
+          <button class="b-kuning" id="btn-libur" type="button">Tambah libur</button>
+        </div>
+        <div class="kartu">
+          <div class="tabel-wrap">
+            <table style="min-width:680px">
+              <thead>
+                <tr>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col">Dokter</th>
+                  <th scope="col">Alasan</th>
+                  <th scope="col">Ditambahkan oleh</th>
+                  <th scope="col"><span class="sr">Aksi</span></th>
+                </tr>
+              </thead>
+              <tbody id="isi-libur"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="panel-riwayat" aria-labelledby="tab-riwayat" hidden>
+        <ul class="riwayat" id="isi-riwayat"></ul>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dlg-jadwal" aria-labelledby="dj-judul">
+    <form id="form-jadwal" novalidate>
+      <h2 id="dj-judul">Ubah jadwal</h2>
+      <p class="sub" id="dj-poli"></p>
+      <div id="dj-baris"></div>
+      <p class="galat-dlg" id="dj-galat" role="alert"></p>
+      <div class="dlg-aksi">
+        <button type="button" class="b-sekunder" id="dj-batal">Batal</button>
+        <button type="submit" class="b-utama">Simpan jadwal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-kuota" aria-labelledby="dk-judul">
+    <form id="form-kuota" novalidate>
+      <h2 id="dk-judul">Ubah kuota</h2>
+      <p class="sub" id="dk-poli"></p>
+      <label class="medan">Kuota per hari
+        <input id="dk-nilai" type="number" min="1" max="500" required>
+      </label>
+      <p class="galat-dlg" id="dk-galat" role="alert"></p>
+      <div class="dlg-aksi">
+        <button type="button" class="b-sekunder" id="dk-batal">Batal</button>
+        <button type="submit" class="b-utama">Simpan kuota</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-libur" aria-labelledby="dl-judul">
+    <form id="form-libur" novalidate>
+      <h2 id="dl-judul">Tambah libur</h2>
+      <p class="sub">Libur khusus di luar jadwal mingguan.</p>
+      <label class="medan">Dokter
+        <select id="dl-dokter"></select>
+      </label>
+      <label class="medan">Tanggal mulai
+        <input id="dl-dari" type="date" required>
+      </label>
+      <label class="medan">Tanggal selesai (kosongkan kalau hanya satu hari)
+        <input id="dl-sampai" type="date">
+      </label>
+      <label class="medan">Alasan (opsional)
+        <input id="dl-alasan" type="text" maxlength="100" placeholder="Mis. Hari Kemerdekaan">
+      </label>
+      <p class="galat-dlg" id="dl-galat" role="alert"></p>
+      <div class="dlg-aksi">
+        <button type="button" class="b-sekunder" id="dl-batal">Batal</button>
+        <button type="submit" class="b-utama">Simpan libur</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const SINGKAT = ['', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const PANJANG = ['', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    let hariIni = 0;
+    let dokter = [];
+    let riwayat = { total: 0, data: [] };
+    let dokterEdit = null;
+    let barisInput = {};
+
+    function el(tag, teks, kelas) {
+      const e = document.createElement(tag);
+      if (teks !== undefined) e.textContent = teks;
+      if (kelas) e.className = kelas;
+      return e;
+    }
+
+    function jam(j) {
+      return j ? j.mulai.replace(':', '.') + '–' + j.selesai.replace(':', '.') : 'Libur';
+    }
+
+    // Gabungkan hari berurutan yang jamnya sama: Sen–Kam 08.00–14.00, Jumat 08.00–11.30, ...
+    function kelompokHari(jadwal) {
+      const hasil = [];
+      for (let h = 1; h <= 6; h++) {
+        const teks = jam(jadwal[h]);
+        const akhir = hasil[hasil.length - 1];
+        if (akhir && akhir.teks === teks) akhir.sampai = h;
+        else hasil.push({ dari: h, sampai: h, teks });
+      }
+      return hasil.map((g) => ({
+        label: g.dari === g.sampai ? PANJANG[g.dari] : SINGKAT[g.dari] + '–' + SINGKAT[g.sampai],
+        teks: g.teks,
+      }));
+    }
+
+    function waktuRelatif(teks) {
+      const d = new Date(teks.replace(' ', 'T'));
+      const selisih = Math.floor((Date.now() - d.getTime()) / 1000);
+      if (selisih < 60) return 'Baru saja';
+      if (selisih < 3600) return Math.floor(selisih / 60) + ' menit lalu';
+      if (selisih < 86400) return Math.floor(selisih / 3600) + ' jam lalu';
+      return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' +
+        d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    async function ambil(url) {
+      const res = await fetch(url);
+      if (res.status === 401 || res.status === 403) {
+        location.href = '/login.html';
+        throw new Error('tidak berhak');
+      }
+      if (!res.ok) throw new Error('gagal');
+      return res.json();
+    }
+
+    async function kirim(url, isi) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isi),
+      });
+      if (res.status === 401 || res.status === 403) {
+        location.href = '/login.html';
+        return null;
+      }
+      const hasil = await res.json();
+      return Object.assign({ ok: res.ok }, hasil);
+    }
+
+    function tampilBanner(judul, teks, galat) {
+      $('banner').hidden = false;
+      $('banner').classList.toggle('galat', !!galat);
+      $('b-ikon').textContent = galat ? '!' : '✓';
+      $('b-judul').textContent = judul;
+      $('b-teks').textContent = teks;
+      $('b-riwayat').hidden = !!galat;
+    }
+
+    // ---------- Tab ----------
+    function pilihTab(nama) {
+      ['jadwal', 'kuota', 'libur', 'riwayat'].forEach((n) => {
+        const aktif = n === nama;
+        $('tab-' + n).setAttribute('aria-selected', aktif ? 'true' : 'false');
+        $('panel-' + n).hidden = !aktif;
+      });
+    }
+    ['jadwal', 'kuota', 'libur', 'riwayat'].forEach((n) => $('tab-' + n).addEventListener('click', () => pilihTab(n)));
+    $('b-riwayat').addEventListener('click', () => { pilihTab('riwayat'); $('tab-riwayat').focus(); });
+
+    // ---------- Render ----------
+    function sel(teks, kelas) {
+      return el('td', teks, kelas);
+    }
+
+    function infoDokter(d) {
+      const td = document.createElement('td');
+      td.appendChild(el('strong', d.nama));
+      td.appendChild(el('small', d.poli));
+      if (d.libur_hari_ini) td.appendChild(el('span', 'Libur hari ini', 'tag-libur'));
+      return td;
+    }
+
+    function renderJadwal() {
+      for (let h = 1; h <= 6; h++) {
+        const th = $('th-' + h);
+        th.textContent = SINGKAT[h];
+        th.classList.toggle('hari-ini', h === hariIni);
+        if (h === hariIni) th.appendChild(el('span', ' · hari ini', 'ini'));
+      }
+      const tbody = $('isi-jadwal');
+      tbody.innerHTML = '';
+      if (dokter.length === 0) {
+        const tr = document.createElement('tr');
+        const td = el('td', 'Belum ada data dokter.', 'kosong');
+        td.colSpan = 8;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      dokter.forEach((d) => {
+        const tr = document.createElement('tr');
+        tr.appendChild(infoDokter(d));
+        for (let h = 1; h <= 6; h++) {
+          const j = d.jadwal[h];
+          tr.appendChild(sel(jam(j), (j ? '' : 'libur-sel ') + (h === hariIni ? 'hari-ini' : '')));
+        }
+        const tdAksi = el('td', undefined, 'aksi-sel');
+        const b = el('button', 'Ubah', 'b-ubah');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Ubah jadwal ' + d.nama);
+        b.addEventListener('click', () => bukaJadwal(d));
+        tdAksi.appendChild(b);
+        tr.appendChild(tdAksi);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderKuota() {
+      const tbody = $('isi-kuota');
+      tbody.innerHTML = '';
+      dokter.forEach((d) => {
+        const tr = document.createElement('tr');
+        tr.appendChild(infoDokter(d));
+        tr.appendChild(sel(d.kuota + ' pasien'));
+        tr.appendChild(sel(d.terpakai + ' dari ' + d.kuota));
+        const tdAksi = el('td', undefined, 'aksi-sel');
+        const b = el('button', 'Ubah', 'b-ubah');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Ubah kuota ' + d.nama);
+        b.addEventListener('click', () => bukaKuota(d));
+        tdAksi.appendChild(b);
+        tr.appendChild(tdAksi);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function tanggalPanjang(teks) {
+      const [t, b, h] = teks.split('-').map(Number);
+      return new Date(t, b - 1, h).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function rentang(dari, sampai) {
+      return dari === sampai ? tanggalPanjang(dari) : tanggalPanjang(dari) + ' sampai ' + tanggalPanjang(sampai);
+    }
+
+    // Setiap baris: { nama, lama, baru } (ada perubahan) atau { nama, teks } (keterangan)
+    function barisPerubahan(r) {
+      const d = r.detail;
+      if (r.jenis === 'kuota') {
+        return [{ nama: 'Kuota harian', lama: d.sebelum + ' pasien', baru: d.sesudah + ' pasien' }];
+      }
+      if (r.jenis === 'libur') {
+        return [{
+          nama: d.tindakan === 'hapus' ? 'Libur dibatalkan' : 'Libur ditambahkan',
+          teks: rentang(d.dari, d.sampai) + (d.alasan ? ' (' + d.alasan + ')' : ''),
+        }];
+      }
+      if (r.jenis === 'poli') {
+        if (d.tindakan === 'tambah') return [{ nama: 'Poli baru', teks: d.poli + ' dengan ' + d.dokter }];
+        if (d.tindakan === 'arsip') return [{ nama: 'Poli diarsipkan', teks: d.poli }];
+        if (d.tindakan === 'aktif') return [{ nama: 'Poli diaktifkan kembali', teks: d.poli }];
+        const hasil = [];
+        if (d.sebelum.poli !== d.sesudah.poli) hasil.push({ nama: 'Nama poli', lama: d.sebelum.poli, baru: d.sesudah.poli });
+        if (d.sebelum.dokter !== d.sesudah.dokter) hasil.push({ nama: 'Nama dokter', lama: d.sebelum.dokter, baru: d.sesudah.dokter });
+        return hasil;
+      }
+      const hasil = [];
+      for (let h = 1; h <= 6; h++) {
+        const a = jam(d.sebelum[h]);
+        const b = jam(d.sesudah[h]);
+        if (a !== b) hasil.push({ nama: PANJANG[h], lama: a, baru: b });
+      }
+      return hasil;
+    }
+
+    function renderRiwayat() {
+      $('hitung-riwayat').textContent = riwayat.total;
+      const ul = $('isi-riwayat');
+      ul.innerHTML = '';
+      if (riwayat.data.length === 0) {
+        ul.appendChild(el('li', 'Belum ada perubahan yang tercatat.', 'r-item oleh'));
+        return;
+      }
+      riwayat.data.forEach((r) => {
+        const li = el('li', undefined, 'r-item');
+        const atas = el('div', undefined, 'r-atas');
+        atas.appendChild(el('strong', r.dokter + ' · ' + r.poli));
+        atas.appendChild(el('span', waktuRelatif(r.waktu), 'waktu'));
+        li.appendChild(atas);
+        li.appendChild(el('p', 'Disimpan oleh ' + r.oleh, 'oleh'));
+
+        const daftar = el('ul', undefined, 'r-detail');
+        barisPerubahan(r).forEach((b) => {
+          const item = document.createElement('li');
+          item.appendChild(el('strong', b.nama + ': '));
+          if (b.teks !== undefined) {
+            item.appendChild(document.createTextNode(b.teks));
+          } else {
+            item.appendChild(document.createTextNode(b.lama));
+            item.appendChild(el('span', '→', 'panah'));
+            item.appendChild(document.createTextNode(b.baru));
+          }
+          daftar.appendChild(item);
+        });
+        li.appendChild(daftar);
+        ul.appendChild(li);
+      });
+    }
+
+    function renderTerbaru() {
+      const r = riwayat.data[0];
+      $('terbaru').hidden = !r;
+      if (!r) return;
+      $('t-waktu').textContent = waktuRelatif(r.waktu);
+      $('t-dokter').textContent = r.dokter + ' · ' + r.poli;
+      $('t-oleh').textContent = 'Disimpan oleh ' + r.oleh;
+      const isi = $('t-isi');
+      isi.innerHTML = '';
+      if (r.jenis !== 'jadwal') {
+        barisPerubahan(r).forEach((b) => {
+          const d = document.createElement('div');
+          d.appendChild(el('span', b.nama));
+          d.appendChild(document.createTextNode(b.teks !== undefined ? b.teks : b.lama + ' → ' + b.baru));
+          isi.appendChild(d);
+        });
+        return;
+      }
+      kelompokHari(r.detail.sesudah).forEach((g) => {
+        const d = document.createElement('div');
+        d.appendChild(el('span', g.label));
+        d.appendChild(document.createTextNode(g.teks));
+        isi.appendChild(d);
+      });
+    }
+
+    async function muat() {
+      try {
+        const [j, r, l] = await Promise.all([
+          ambil('/api/admin/jadwal'),
+          ambil('/api/admin/riwayat-jadwal'),
+          ambil('/api/admin/libur'),
+        ]);
+        hariIni = j.hari_ini;
+        dokter = j.dokter;
+        riwayat = r;
+        libur = l;
+        renderJadwal();
+        renderKuota();
+        renderLibur();
+        renderRiwayat();
+        renderTerbaru();
+      } catch (err) {
+        if (err.message !== 'tidak berhak') {
+          tampilBanner('Data belum bisa dimuat', 'Pastikan MySQL menyala dan jadwal.sql serta libur_poli.sql sudah di-import, lalu muat ulang halaman.', true);
+        }
+      }
+    }
+
+    // ---------- Dialog ubah jadwal ----------
+    function bukaJadwal(d) {
+      dokterEdit = d;
+      $('banner').hidden = true;
+      $('dj-judul').textContent = 'Ubah jadwal ' + d.nama;
+      $('dj-poli').textContent = d.poli;
+      $('dj-galat').textContent = '';
+      const wadah = $('dj-baris');
+      wadah.innerHTML = '';
+      barisInput = {};
+
+      for (let h = 1; h <= 6; h++) {
+        const j = d.jadwal[h];
+        const baris = el('div', undefined, 'dj-baris');
+        baris.appendChild(el('span', PANJANG[h], 'dj-hari'));
+
+        const labelLibur = el('label', undefined, 'dj-libur');
+        const libur = document.createElement('input');
+        libur.type = 'checkbox';
+        libur.checked = !j;
+        libur.setAttribute('aria-label', 'Libur hari ' + PANJANG[h]);
+        labelLibur.appendChild(libur);
+        labelLibur.appendChild(document.createTextNode('Libur'));
+        baris.appendChild(labelLibur);
+
+        const mulai = document.createElement('input');
+        mulai.type = 'time';
+        mulai.value = j ? j.mulai : '08:00';
+        mulai.setAttribute('aria-label', 'Jam mulai ' + PANJANG[h]);
+        const selesai = document.createElement('input');
+        selesai.type = 'time';
+        selesai.value = j ? j.selesai : '14:00';
+        selesai.setAttribute('aria-label', 'Jam selesai ' + PANJANG[h]);
+
+        const atur = () => { mulai.disabled = libur.checked; selesai.disabled = libur.checked; };
+        libur.addEventListener('change', atur);
+        atur();
+
+        baris.appendChild(mulai);
+        baris.appendChild(selesai);
+        wadah.appendChild(baris);
+        barisInput[h] = { libur, mulai, selesai };
+      }
+      $('dlg-jadwal').showModal();
+    }
+
+    $('dj-batal').addEventListener('click', () => $('dlg-jadwal').close());
+
+    $('form-jadwal').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('dj-galat').textContent = '';
+      const hari = {};
+      for (let h = 1; h <= 6; h++) {
+        const b = barisInput[h];
+        if (b.libur.checked) { hari[h] = null; continue; }
+        if (!b.mulai.value || !b.selesai.value) {
+          $('dj-galat').textContent = 'Isi jam mulai dan selesai hari ' + PANJANG[h] + ', atau tandai Libur.';
+          return;
+        }
+        if (b.mulai.value >= b.selesai.value) {
+          $('dj-galat').textContent = 'Jam selesai hari ' + PANJANG[h] + ' harus lebih besar dari jam mulai.';
+          return;
+        }
+        hari[h] = { mulai: b.mulai.value, selesai: b.selesai.value };
+      }
+
+      const hasil = await kirim('/api/admin/jadwal/' + dokterEdit.id, { hari });
+      if (!hasil) return;
+      if (!hasil.ok) { $('dj-galat').textContent = hasil.pesan; return; }
+
+      $('dlg-jadwal').close();
+      await muat();
+      if (hasil.berubah) {
+        tampilBanner('Jadwal berhasil disimpan', 'Jadwal ' + dokterEdit.nama + ' tersimpan dan tercatat di riwayat perubahan.');
+      } else {
+        tampilBanner('Tidak ada perubahan', 'Jadwal ' + dokterEdit.nama + ' sama seperti sebelumnya.');
+      }
+    });
+
+    // ---------- Dialog ubah kuota ----------
+    function bukaKuota(d) {
+      dokterEdit = d;
+      $('banner').hidden = true;
+      $('dk-judul').textContent = 'Ubah kuota ' + d.nama;
+      $('dk-poli').textContent = d.poli;
+      $('dk-nilai').value = d.kuota;
+      $('dk-galat').textContent = '';
+      $('dlg-kuota').showModal();
+      $('dk-nilai').select();
+    }
+
+    $('dk-batal').addEventListener('click', () => $('dlg-kuota').close());
+
+    $('form-kuota').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('dk-galat').textContent = '';
+      const kuota = Number($('dk-nilai').value);
+      if (!Number.isInteger(kuota) || kuota < 1 || kuota > 500) {
+        $('dk-galat').textContent = 'Kuota harus angka bulat antara 1 dan 500.';
+        return;
+      }
+      const hasil = await kirim('/api/admin/kuota/' + dokterEdit.id, { kuota });
+      if (!hasil) return;
+      if (!hasil.ok) { $('dk-galat').textContent = hasil.pesan; return; }
+
+      $('dlg-kuota').close();
+      await muat();
+      if (hasil.berubah) {
+        tampilBanner('Kuota berhasil disimpan', 'Kuota ' + dokterEdit.nama + ' menjadi ' + kuota + ' pasien per hari dan tercatat di riwayat perubahan.');
+      } else {
+        tampilBanner('Tidak ada perubahan', 'Kuota ' + dokterEdit.nama + ' sama seperti sebelumnya.');
+      }
+    });
+
+    // ---------- Libur per tanggal ----------
+    let libur = { hari_ini: '', data: [] };
+
+    // Gabungkan libur yang tanggal dan alasannya sama (misalnya libur semua dokter)
+    function kelompokLibur() {
+      const peta = new Map();
+      libur.data.forEach((r) => {
+        const kunci = r.tanggal + '|' + (r.alasan || '');
+        if (!peta.has(kunci)) peta.set(kunci, { tanggal: r.tanggal, alasan: r.alasan, entri: [] });
+        peta.get(kunci).entri.push(r);
+      });
+      return Array.from(peta.values());
+    }
+
+    function renderLibur() {
+      const grup = kelompokLibur();
+      $('hitung-libur').textContent = grup.length;
+      const tbody = $('isi-libur');
+      tbody.innerHTML = '';
+      if (grup.length === 0) {
+        const tr = document.createElement('tr');
+        const td = el('td', 'Belum ada libur yang dijadwalkan.', 'kosong');
+        td.colSpan = 5;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+      grup.forEach((g) => {
+        const tr = document.createElement('tr');
+
+        const tdTgl = document.createElement('td');
+        tdTgl.appendChild(el('strong', tanggalPanjang(g.tanggal)));
+        if (g.tanggal === libur.hari_ini) tdTgl.appendChild(el('span', 'Hari ini', 'tag-libur'));
+        tr.appendChild(tdTgl);
+
+        const semua = dokter.length > 1 && g.entri.length >= dokter.length;
+        tr.appendChild(el('td', semua ? 'Semua dokter' : g.entri.map((e) => e.dokter).join(', ')));
+        tr.appendChild(el('td', g.alasan || '-'));
+        tr.appendChild(el('td', g.entri[0].oleh));
+
+        const tdAksi = el('td', undefined, 'aksi-sel');
+        const b = el('button', 'Batalkan', 'b-ubah');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Batalkan libur ' + tanggalPanjang(g.tanggal));
+        b.addEventListener('click', () => batalkanLibur(g));
+        tdAksi.appendChild(b);
+        tr.appendChild(tdAksi);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function batalkanLibur(g) {
+      const hasil = await kirim('/api/admin/libur/hapus', { ids: g.entri.map((e) => e.id) });
+      if (!hasil) return;
+      await muat();
+      if (hasil.ok) {
+        tampilBanner('Libur dibatalkan', 'Libur ' + tanggalPanjang(g.tanggal) + ' dibatalkan dan tercatat di riwayat perubahan.');
+      } else {
+        tampilBanner('Libur belum bisa dibatalkan', hasil.pesan, true);
+      }
+    }
+
+    $('btn-libur').addEventListener('click', () => {
+      $('banner').hidden = true;
+      const pilih = $('dl-dokter');
+      pilih.innerHTML = '';
+      const semua = el('option', 'Semua dokter (libur klinik)');
+      semua.value = 'semua';
+      pilih.appendChild(semua);
+      dokter.forEach((d) => {
+        const o = el('option', d.nama + ' · ' + d.poli);
+        o.value = d.id;
+        pilih.appendChild(o);
+      });
+      $('dl-dari').min = libur.hari_ini;
+      $('dl-dari').value = libur.hari_ini;
+      $('dl-sampai').min = libur.hari_ini;
+      $('dl-sampai').value = '';
+      $('dl-alasan').value = '';
+      $('dl-galat').textContent = '';
+      $('dlg-libur').showModal();
+    });
+    $('dl-dari').addEventListener('change', () => { $('dl-sampai').min = $('dl-dari').value || libur.hari_ini; });
+    $('dl-batal').addEventListener('click', () => $('dlg-libur').close());
+
+    $('form-libur').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('dl-galat').textContent = '';
+      const dari = $('dl-dari').value;
+      const sampai = $('dl-sampai').value || dari;
+      if (!dari) { $('dl-galat').textContent = 'Pilih tanggal mulai.'; return; }
+      if (sampai < dari) { $('dl-galat').textContent = 'Tanggal selesai tidak boleh sebelum tanggal mulai.'; return; }
+
+      const hasil = await kirim('/api/admin/libur', {
+        dokter_id: $('dl-dokter').value, dari, sampai, alasan: $('dl-alasan').value,
+      });
+      if (!hasil) return;
+      if (!hasil.ok) { $('dl-galat').textContent = hasil.pesan; return; }
+
+      $('dlg-libur').close();
+      await muat();
+      let teks = 'Libur ' + rentang(dari, sampai) + ' tersimpan dan tercatat di riwayat perubahan.';
+      if (hasil.antrean_aktif > 0) {
+        teks += ' Masih ada ' + hasil.antrean_aktif + ' antrean aktif hari ini. Selesaikan atau batalkan di halaman Antrean.';
+      }
+      tampilBanner('Libur berhasil ditambahkan', teks);
+    });
+
+    // ---------- Awal ----------
+    $('tanggal').textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    });
+
+    fetch('/api/me').then((r) => r.json()).then((u) => {
+      $('nama-admin').textContent = u.name;
+      const huruf = u.name.split(' ').filter(Boolean).slice(0, 2).map((k) => k[0]).join('').toUpperCase();
+      $('avatar').textContent = huruf || '?';
+    });
+
+    muat();
+  </script>
+</body>
+</html>
