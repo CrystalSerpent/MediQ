@@ -76,7 +76,7 @@ export default function PatientLoginPage() {
 
       <div className="login__links">
         <p className="login__note">
-          Mau lihat jadwal dulu? <a href="/#poli-dokter">Poli & dokter hari ini</a>
+          Mau lihat jadwal dulu? <Link to="/#poli-dokter">Poli & dokter hari ini</Link>
         </p>
         <p className="login__note">
           Petugas klinik? <Link to="/admin/masuk">Masuk sebagai staf</Link>

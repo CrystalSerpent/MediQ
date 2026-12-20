@@ -1,6 +1,8 @@
-// DATA CONTOH portal pasien. Poli, dokter, jadwal, dan kuota memakai data admin
-// supaya kedua sisi konsisten. Nanti semua diganti respons API backend.
-import { DAYS, DOCTORS, INITIAL_QUOTA, INITIAL_QUEUE, INITIAL_SCHEDULE, POLI } from '../admin/data.js';
+// Data portal pasien. Poli, dokter, jadwal, dan kuota memakai sumber yang sama
+// dengan admin (admin/data.js): MySQL lewat API, atau data contoh.
+import {
+  DAYS, DOCTORS, INITIAL_QUOTA, INITIAL_QUEUE, INITIAL_SCHEDULE, POLI, USAGE, nowDate,
+} from '../admin/data.js';
 
 export { POLI, DOCTORS };
 
@@ -10,6 +12,10 @@ export const POLI_INFO = {
   C: { desc: 'Kesehatan ibu hamil, bayi, dan anak.', icon: 'baby' },
   D: { desc: 'Penyakit dalam orang dewasa, mis. diabetes dan hipertensi.', icon: 'pulse' },
 };
+
+export const poliIcon = (code) => POLI_INFO[code]?.icon ?? 'heart';
+export const poliDesc = (p) => POLI_INFO[p.code]?.desc ?? p.desc;
+export const activePoli = () => POLI.filter((p) => p.active);
 
 export const PATIENT_TYPES = ['Umum', 'BPJS'];
 export const COMPLAINT_SUGGESTIONS = ['Demam sejak 2 hari', 'Kontrol rutin', 'Batuk dan pilek', 'Sakit gigi'];
@@ -27,7 +33,7 @@ export const fromISO = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
-export const todayISO = () => toISO(new Date());
+export const todayISO = () => toISO(nowDate());
 export const addDays = (iso, n) => {
   const date = fromISO(iso);
   date.setDate(date.getDate() + n);
@@ -45,20 +51,26 @@ export const fmtSlot = (slot) => (slot ? `${fmtTime(slot.start)}–${fmtTime(slo
 
 // ---------- Poli & ketersediaan ----------
 export const poliOf = (code) => POLI.find((p) => p.code === code);
-export const doctorOfPoli = (code) => DOCTORS.find((d) => d.poli === code);
-export const slotOf = (code, iso) => INITIAL_SCHEDULE[doctorOfPoli(code).id][dayKey(iso)] ?? null;
-export const quotaOf = (code) => INITIAL_QUOTA[doctorOfPoli(code).id];
+const NO_DOCTOR = { id: null, name: 'Belum ada dokter' };
+// Dokter aktif pertama yang praktik di tanggal itu; kalau tidak ada, dokter aktif pertama.
+export function doctorOfPoli(code, iso = todayISO()) {
+  const active = DOCTORS.filter((d) => d.poli === code && d.active);
+  return active.find((d) => INITIAL_SCHEDULE[d.id]?.[dayKey(iso)]) ?? active[0] ?? NO_DOCTOR;
+}
+export const slotOf = (code, iso) => INITIAL_SCHEDULE[doctorOfPoli(code, iso).id]?.[dayKey(iso)] ?? null;
+export const quotaOf = (code, iso) => INITIAL_QUOTA[doctorOfPoli(code, iso).id] ?? 0;
 
-// Jumlah nomor yang sudah diambil. Hari ini memakai antrean admin; hari lain angka contoh tetap.
+// Jumlah nomor yang sudah diambil. Tanpa server: hari ini memakai antrean admin, hari lain angka contoh tetap.
 export function usedOn(code, iso) {
+  if (USAGE) return USAGE[iso]?.[code] ?? 0;
   if (iso === todayISO()) return INITIAL_QUEUE.filter((q) => q.poli === code).length; // nomor tidak dipakai ulang
   const seed = fromISO(iso).getDate() * 3 + POLI.findIndex((p) => p.code === code) * 5;
-  return seed % Math.max(quotaOf(code) - 3, 1);
+  return seed % Math.max(quotaOf(code, iso) - 3, 1);
 }
 
 export function availability(code, iso, extraTaken = 0) {
   const slot = slotOf(code, iso);
-  const total = quotaOf(code);
+  const total = quotaOf(code, iso);
   if (!isClinicOpen(iso)) return { open: false, reason: 'Klinik tutup', slot: null, total, left: 0 };
   if (!slot) return { open: false, reason: 'Dokter libur', slot, total, left: 0 };
   const left = Math.max(total - usedOn(code, iso) - extraTaken, 0);
@@ -72,6 +84,8 @@ export const DAY_LABEL = Object.fromEntries(DAYS.map((d) => [d.key, d.label]));
 export const BOOKING_STATUS = {
   checkin: { label: 'Menunggu check-in', chip: { status: 'menunggu' }, active: true },
   berubah: { label: 'Jadwal berubah', chip: { tone: 'warn' }, active: true },
+  dipanggil: { label: 'Dipanggil', chip: { status: 'dipanggil' }, active: true },
+  dilewati: { label: 'Dilewati', chip: { status: 'dilewati' }, active: true },
   selesai: { label: 'Selesai', chip: { status: 'selesai' }, active: false },
   batal: { label: 'Dibatalkan', chip: { status: 'batal' }, active: false },
 };

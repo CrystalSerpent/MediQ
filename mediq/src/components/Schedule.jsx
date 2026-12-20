@@ -1,7 +1,25 @@
 import { Link } from 'react-router-dom';
 import StatusChip from './StatusChip.jsx';
-import { schedule } from '../data/schedule.js';
+import { activePoli, availability, doctorOfPoli, fmtSlot, todayISO } from '../patient/data.js';
+import { API } from '../server/api.js';
 import './Schedule.css';
+
+// Baris jadwal hari ini. tone: 'ok' (tersedia), 'warn' (hampir penuh), 'off' (penuh/libur).
+function rowOf(p) {
+  const today = todayISO();
+  const a = availability(p.code, today);
+  const quota = !a.slot ? { tone: 'off', label: a.reason === 'Klinik tutup' ? 'Tutup' : 'Libur' }
+    : !a.open ? { tone: 'off', label: 'Penuh', left: 0, total: a.total }
+      : { ...(a.left <= Math.ceil(a.total * 0.2) ? { tone: 'warn', label: 'Hampir penuh' } : { tone: 'ok', label: 'Tersedia' }), left: a.left, total: a.total };
+  return {
+    code: p.code,
+    poli: p.name,
+    doctor: doctorOfPoli(p.code, today).name,
+    hours: a.slot ? fmtSlot(a.slot) : 'Libur hari ini',
+    quota,
+    closedReason: a.reason,
+  };
+}
 
 export default function Schedule() {
   return (
@@ -15,7 +33,7 @@ export default function Schedule() {
         </header>
 
         <table className="schedule">
-          <caption className="visually-hidden">Jadwal contoh poli dan dokter hari ini</caption>
+          <caption className="visually-hidden">Jadwal poli dan dokter hari ini</caption>
           <thead>
             <tr>
               <th scope="col">Poli</th>
@@ -26,7 +44,7 @@ export default function Schedule() {
             </tr>
           </thead>
           <tbody>
-            {schedule.map((row) => (
+            {activePoli().map(rowOf).map((row) => (
               <tr key={row.code}>
                 <th scope="row" data-label="Poli">
                   <span className="schedule__code">{row.code}</span>{row.poli}
@@ -46,7 +64,7 @@ export default function Schedule() {
             ))}
           </tbody>
         </table>
-        <p className="section__note">Jadwal di atas masih contoh. Data asli menyusul dari klinik.</p>
+        {!API && <p className="section__note">Jadwal di atas masih contoh. Data asli menyusul dari klinik.</p>}
       </div>
     </section>
   );

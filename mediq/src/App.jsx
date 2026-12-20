@@ -33,6 +33,7 @@ function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (!hash) window.scrollTo({ top: 0, behavior: 'instant' });
+    else document.getElementById(hash.slice(1))?.scrollIntoView();
   }, [pathname, hash]);
   return null;
 }

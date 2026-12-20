@@ -1,0 +1,79 @@
+# MediQ di Docker
+
+| Kontainer | Isi | Alamat |
+|---|---|---|
+| `mediq-web` | Web server Apache + PHP 8.3: website React dan API `/api` | http://localhost:8080 |
+| `mediq-db` | Basis data MySQL 8.4 | hanya dari dalam jaringan Docker |
+| `mediq-phpmyadmin` | phpMyAdmin 5 | http://localhost:8081 |
+| `mediq-tunnel` (opsional) | Cloudflare Tunnel: membuka website ke internet | `https://….trycloudflare.com` |
+
+```
+Browser ──► mediq-web ──► mediq-db ◄── mediq-phpmyadmin
+            (React+PHP)   (MySQL)
+               ▲             ▲
+         bind mount      volume mediq_db_data
+         ./backend       + bind mount ./database
+```
+
+## Menjalankan
+
+Pasang dan buka Docker Desktop, lalu di folder proyek:
+
+```
+docker compose up -d --build
+```
+
+Pertama kali perlu internet untuk mengunduh image. Database dibuat otomatis dari `database/*.sql`.
+
+Akun contoh:
+
+- Petugas: `siti` / `petugas123`
+- Admin klinik: `rudi` / `admin123`
+- Pasien: tombol "Masuk dengan Google" (akun demo)
+- phpMyAdmin: `mediq` / `mediq_lokal`
+
+## Alamat internet (tunnel)
+
+Nyalakan, lalu tampilkan alamatnya (tunggu ±30 detik sampai bisa dibuka):
+
+```
+docker compose up -d --force-recreate tunnel
+docker compose logs tunnel
+```
+
+- Alamatnya acak dan **berganti setiap kali perintah pertama dijalankan**.
+- Website tetap berjalan di laptop ini: laptop harus menyala dan terhubung internet.
+- Siapa pun yang tahu alamatnya bisa membuka website dan masuk dengan akun contoh. phpMyAdmin tidak ikut dibuka.
+
+Matikan setelah demo: `docker compose stop tunnel`
+
+## Volume
+
+- `mediq_db_data` → `/var/lib/mysql`: isi database. Tetap ada walau kontainer dihapus.
+- `./database` → `/docker-entrypoint-initdb.d`: skema dan data awal, dijalankan sekali saat volume masih kosong.
+- `./backend` → `/var/www/api`: kode PHP, perubahan langsung berlaku.
+
+## Demo
+
+1. **Kontainer berjalan:** `docker compose ps`
+2. **Website memakai database:** ubah nama poli di phpMyAdmin (tabel `poli`), website ikut berubah dalam ±5 detik.
+3. **Database dimatikan:** `docker compose stop db` → website menampilkan "Tidak bisa terhubung ke basis data".
+4. **Dinyalakan lagi:** `docker compose start db` → website pulih sendiri.
+5. **Semua kontainer dimatikan:** `docker compose --profile online stop` → website tidak bisa diakses, termasuk dari internet.
+   Tanpa `--profile online`, kontainer tunnel tidak ikut mati. Nyalakan lagi dengan `docker compose up -d`, lalu nyalakan tunnel (alamatnya berganti).
+6. **Volume:** daftarkan satu antrean, lalu `docker compose down` dan `docker compose up -d` → antrean masih ada.
+
+Mengulang dari data awal (menghapus semua isi database): `docker compose down -v`, lalu `docker compose up -d`.
+
+Klinik tutup hari Minggu. Untuk latihan di hari Minggu, salin `.env.example` menjadi `.env`,
+isi `MEDIQ_TANGGAL` dengan tanggal hari Senin, lalu `docker compose up -d`.
+
+## GitHub
+
+- **Uji otomatis** (`.github/workflows/uji-docker.yml`): setiap push, ketiga kontainer dinyalakan dan diuji dengan `docker/uji.sh`.
+- **Codespaces** (`.devcontainer/`): menjalankan ketiga kontainer di server GitHub, lengkap dengan database.
+
+## Batasan prototipe
+
+- Login Google belum sungguhan: API hanya menerima akun demo.
+- Kata sandi bawaan di `docker-compose.yml` hanya untuk lokal. Ganti lewat `.env` sebelum dipakai di server umum.

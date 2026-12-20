@@ -44,9 +44,8 @@ export default function QueuePage() {
   const shown = filter === 'semua' ? entries : entries.filter((e) => e.status === filter);
   const cancelTarget = entries.find((e) => e.id === cancelId);
 
-  const act = (type, text, extra = {}) => {
-    dispatch({ type, poli, ...extra });
-    setMessage(text);
+  const act = async (type, text, extra = {}) => {
+    if (await dispatch({ type, poli, ...extra })) setMessage(text);
   };
 
   return (
@@ -211,10 +210,7 @@ export default function QueuePage() {
                               className="btn btn--quiet"
                               disabled={Boolean(current)}
                               title={current ? `Selesaikan ${ticket(current)} dulu` : undefined}
-                              onClick={() => {
-                                dispatch({ type: 'CALL_BACK', id: e.id });
-                                setMessage(`${ticket(e)} dipanggil kembali.`);
-                              }}
+                              onClick={() => act('CALL_BACK', `${ticket(e)} dipanggil kembali.`, { id: e.id })}
                             >
                               Panggil kembali
                             </button>
@@ -251,8 +247,7 @@ export default function QueuePage() {
         open={Boolean(cancelTarget)}
         onClose={() => setCancelId(null)}
         onSubmit={() => {
-          dispatch({ type: 'CANCEL', id: cancelTarget.id });
-          setMessage(`${ticket(cancelTarget)} dibatalkan. Kuota kembali tersedia.`);
+          act('CANCEL', `${ticket(cancelTarget)} dibatalkan. Kuota kembali tersedia.`, { id: cancelTarget.id });
           setCancelId(null);
         }}
         title={cancelTarget ? `Batalkan ${ticket(cancelTarget)}?` : ''}

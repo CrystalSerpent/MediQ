@@ -1,11 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { getProfile, removeProfile, saveProfile } from '../auth/profiles.js';
+import { API, api } from '../server/api.js';
+import ServerErrorDialog from '../server/ServerErrorDialog.jsx';
+import { useServerState } from '../server/useServerState.js';
 import { BOOKING_STATUS, bookingCode, seedFor, ticketId, usedOn } from './data.js';
 
-// State portal pasien (antrean, keluarga, notifikasi). DEMO: disimpan di
-// sessionStorage per akun. Setiap aksi di reducer = calon endpoint API:
-//   ADD_BOOKING    → POST /antrean            CANCEL_BOOKING → POST /antrean/{id}/batal
-//   KEEP_BOOKING   → POST /antrean/{id}/tetap  MARK_READ / MARK_ALL_READ → PATCH /notifikasi
+// State portal pasien (antrean, keluarga, notifikasi, profil).
+// Tersambung ke server: ServerPatientProvider, setiap aksi ke POST /api/pasien/aksi.
+// Tanpa server: reducer di bawah, disimpan di sessionStorage per akun.
 const PatientContext = createContext(null);
 const keyFor = (uid) => `mediq.pasien.${uid}`;
 
@@ -50,8 +53,49 @@ function reducer(state, action) {
   }
 }
 
-export function PatientProvider({ children }) {
-  const { user } = useAuth();
+// Nilai yang sama untuk kedua mode. `actions`: dispatch, createBooking, saveMe, deactivate, removeAccount.
+const buildValue = (state, actions) => ({
+  ...state,
+  ...actions,
+  unreadCount: state.notifications.filter((n) => n.unread).length,
+  bookingByKey: (key) => state.bookings.find((b) => b.key === key),
+  // Aturan README: satu pasien hanya boleh punya satu antrean aktif per hari.
+  activeOn: (patientId, date) => state.bookings.find((b) => b.patientId === patientId && b.date === date && isActive(b)),
+});
+
+function ServerPatientProvider({ children }) {
+  const { logout, updateUser } = useAuth();
+  const { state, busy, send, error, clearError } = useServerState('/pasien', '/pasien/aksi', logout);
+
+  // Akun tanpa data pasien (NIK belum diisi) → /lengkapi-data.
+  const incomplete = Boolean(state && !state.profile);
+  useEffect(() => { if (incomplete) updateUser({ needsProfile: true }); }, [incomplete, updateUser]);
+
+  const value = useMemo(() => state && buildValue(state, {
+    busy,
+    dispatch: ({ key, ...action }) => send({ ...action, code: state.bookings.find((b) => b.key === key)?.code }),
+    createBooking: async ({ type, ...draft }) => (await send({ ...draft, type: 'ADD_BOOKING', patientType: type }))?.booking,
+    // Melempar error bila ditolak; halaman profil yang menampilkan pesannya.
+    saveMe: async (profile) => {
+      await api('/pasien/profil', profile);
+      updateUser({ name: profile.name });
+    },
+    deactivate: () => api('/pasien/nonaktif', {}),
+    removeAccount: () => api('/pasien/hapus', {}),
+  }), [state, busy, send, updateUser]);
+
+  if (!value || incomplete) return <p className="pt-empty" role="status">Memuat data…</p>;
+  return (
+    <PatientContext.Provider value={value}>
+      {children}
+      <ServerErrorDialog message={error} onClose={clearError} />
+    </PatientContext.Provider>
+  );
+}
+
+function DemoPatientProvider({ children }) {
+  const { user, updateUser } = useAuth();
+  const [profile, setProfile] = useState(() => getProfile(user.uid) ?? {});
   const [state, dispatch] = useReducer(reducer, user, load);
 
   useEffect(() => {
@@ -66,7 +110,7 @@ export function PatientProvider({ children }) {
   stateRef.current = state;
 
   // Nomor = yang sudah diambil pasien lain (data contoh) + antrean di akun ini + 1.
-  const createBooking = useCallback((draft) => {
+  const createBooking = useCallback(async (draft) => {
     const { poli, date } = draft;
     const taken = stateRef.current.bookings.filter((b) => b.poli === poli && b.date === date).length;
     const number = usedOn(poli, date) + taken + 1;
@@ -83,24 +127,33 @@ export function PatientProvider({ children }) {
     return booking;
   }, []);
 
-  const value = useMemo(() => ({
-    ...state,
+  const value = useMemo(() => buildValue({ ...state, profile }, {
+    busy: false,
     dispatch,
     createBooking,
-    unreadCount: state.notifications.filter((n) => n.unread).length,
-    bookingByKey: (key) => state.bookings.find((b) => b.key === key),
-    // Aturan README: satu pasien hanya boleh punya satu antrean aktif per hari.
-    activeOn: (patientId, date) => state.bookings.find((b) => b.patientId === patientId && b.date === date && isActive(b)),
-  }), [state, createBooking]);
+    saveMe: async (next) => {
+      saveProfile(user.uid, next);
+      updateUser({ name: next.name });
+      dispatch({ type: 'RENAME_SELF', name: next.name });
+      setProfile(next);
+    },
+    deactivate: async () => {},
+    removeAccount: async () => {
+      removeProfile(user.uid);
+      clearPatientData(user.uid);
+    },
+  }), [state, profile, createBooking, updateUser, user.uid]);
 
   return <PatientContext.Provider value={value}>{children}</PatientContext.Provider>;
 }
+
+export const PatientProvider = API ? ServerPatientProvider : DemoPatientProvider;
 
 export function usePatient() {
   return useContext(PatientContext);
 }
 
-export function clearPatientData(uid) {
+function clearPatientData(uid) {
   try {
     sessionStorage.removeItem(keyFor(uid));
   } catch {

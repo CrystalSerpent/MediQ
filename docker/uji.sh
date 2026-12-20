@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Uji prototipe Docker dari awal sampai akhir. Dijalankan GitHub Actions, dan bisa
+# dijalankan sendiri di Git Bash: bash docker/uji.sh
+# Data yang dibuat saat uji (satu antrean) dibatalkan lagi di akhir.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+URL=http://localhost:8080
+KUKI=$(mktemp -d)
+trap 'rm -rf "$KUKI"' EXIT
+gagal=0
+
+cek() { # cek "nama" "pola yang harus ada" "isi"
+  if grep -qE -- "$2" <<<"$3"; then echo "  ok     $1"; else echo "  GAGAL  $1"; echo "         ${3:0:300}"; gagal=1; fi
+}
+get() { curl -sS -m 15 -w ' HTTP%{http_code}' -b "$KUKI/$1" -c "$KUKI/$1" "$URL$2" 2>&1; }
+post() { curl -sS -m 15 -w ' HTTP%{http_code}' -b "$KUKI/$1" -c "$KUKI/$1" -H 'Content-Type: application/json' -d "$3" "$URL$2" 2>&1; }
+tunggu() { # tunggu "pola": sampai /api/data membalas sesuai pola
+  for _ in $(seq 60); do grep -qE "$1" <<<"$(get umum /api/data)" && return 0; sleep 2; done
+  return 1
+}
+
+echo "1. Menyalakan tiga kontainer"
+docker compose up -d --build --wait || exit 1
+tunggu HTTP200
+jalan=$(docker compose ps --services --status running | sort | tr '\n' ' ')
+cek "web, db, phpmyadmin berjalan" "db phpmyadmin web" "$jalan"
+
+echo "2. Website dan API"
+cek "halaman depan" 'id="root".*HTTP200' "$(get umum / | tr '\n' ' ')"
+cek "alamat dalam (/admin/antrean)" 'id="root".*HTTP200' "$(get umum /admin/antrean | tr '\n' ' ')"
+cek "data poli dari MySQL" 'Poli Umum.*HTTP200' "$(get umum /api/data)"
+cek "phpMyAdmin" 'phpMyAdmin' "$(curl -sS -m 30 -L http://localhost:8081/ 2>&1)"
+cek "API admin butuh login" 'HTTP401' "$(get umum /api/admin)"
+cek "kata sandi salah ditolak" 'HTTP403' "$(post umum /api/staf/masuk '{"identity":"siti","password":"salah"}')"
+cek "login petugas" '"role":"petugas".*HTTP200' "$(post siti /api/staf/masuk '{"identity":"siti","password":"petugas123"}')"
+cek "data antrean admin" '"queue":.*"history":.*HTTP200' "$(get siti /api/admin)"
+cek "petugas tidak bisa ubah kuota" 'HTTP403' "$(post siti /api/admin/aksi '{"type":"UPDATE_QUOTA","doctorId":"1","quota":40,"reason":"uji"}')"
+cek "login admin klinik" 'admin_klinik.*HTTP200' "$(post rudi /api/staf/masuk '{"identity":"rudi","password":"admin123"}')"
+cek "daftar staf" 'siti@.*HTTP200' "$(get rudi /api/staf)"
+cek "login pasien" 'Rani Wulandari.*HTTP200' "$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')"
+cek "antrean & notifikasi pasien" '"bookings":\[\{.*"notifications":\[\{.*HTTP200' "$(get rani /api/pasien)"
+
+echo "3. Menulis ke database"
+hari_ini=$(get umum /api/data | grep -oE '"today":"[0-9-]+"' | grep -oE '[0-9-]{10}')
+kode=""
+for n in $(seq 1 13); do
+  tgl=$(date -d "$hari_ini + $n day" +%F)
+  balas=$(post rani /api/pasien/aksi "{\"type\":\"ADD_BOOKING\",\"poli\":\"A\",\"date\":\"$tgl\",\"patientId\":\"2\",\"patientType\":\"Umum\",\"complaint\":\"uji\"}")
+  if grep -q HTTP200 <<<"$balas"; then kode="MQ-${tgl//-/}-$(grep -oE '"booking":\{"key":"[^"]+","id":"[^"]+"' <<<"$balas" | grep -oE '[A-Z]-[0-9]{3}"$' | tr -d '"-')"; break; fi
+done
+cek "pasien mendaftar ($kode)" 'HTTP200' "$balas"
+cek "daftar dua kali di hari sama ditolak" 'SUDAH_ADA_ANTREAN_AKTIF' "$(post rani /api/pasien/aksi "{\"type\":\"ADD_BOOKING\",\"poli\":\"A\",\"date\":\"$tgl\",\"patientId\":\"2\",\"patientType\":\"Umum\",\"complaint\":\"\"}")"
+cek "hari Minggu/di luar batas ditolak" 'DI_LUAR_BATAS_TANGGAL' "$(post rani /api/pasien/aksi '{"type":"ADD_BOOKING","poli":"A","date":"2020-01-01","patientId":"2"}')"
+
+echo "4. Database dimatikan"
+docker compose stop db
+cek "API melapor galat" 'DATABASE_MATI.*HTTP503' "$(get umum /api/data)"
+docker compose start db
+tunggu HTTP200
+cek "pulih setelah dinyalakan" 'HTTP200' "$(get umum /api/data)"
+
+echo "5. Volume: kontainer dihapus, data tetap ada"
+docker compose down
+cek "volume masih ada" 'mediq_db_data' "$(docker volume ls -q)"
+docker compose up -d --wait
+tunggu HTTP200
+post rani /api/pasien/masuk '{"uid":"demo-rani"}' >/dev/null
+cek "antrean $kode masih tersimpan" "$kode" "$(get rani /api/pasien)"
+cek "antrean uji dibatalkan" 'HTTP200' "$(post rani /api/pasien/aksi "{\"type\":\"CANCEL_BOOKING\",\"code\":\"$kode\"}")"
+
+echo
+if [ "$gagal" = 0 ]; then echo "SEMUA LULUS"; else echo "ADA YANG GAGAL"; docker compose logs --tail 40 web; fi
+exit "$gagal"

@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import StatusChip from './StatusChip.jsx';
-import { DEMO, STATUS_LABEL, checkQueue } from '../lib/queueDemo.js';
+import { STATUS_LABEL, checkQueue, exampleNumbers } from '../lib/queueDemo.js';
+import { API } from '../server/api.js';
 import './QueueCheck.css';
-
-const examples = ['A-015', 'A-012', 'A-010'];
 
 const legend = [
   ['menunggu', 'Nomor sudah diambil, belum dipanggil.'],
@@ -13,12 +12,14 @@ const legend = [
   ['batal', 'Antrian dibatalkan olehmu.'],
 ];
 
-const calledLabel = `${DEMO.poli}-${String(DEMO.dipanggil).padStart(3, '0')} · Poli Umum, Ruang 1`;
-
 export default function QueueCheck() {
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
-  const [result, setResult] = useState(() => checkQueue('A-015'));
+  const examples = exampleNumbers();
+  const [nomor, setNomor] = useState(examples[0] ?? '');
+  // Dihitung ulang setiap render, jadi kartu ikut berubah saat petugas memanggil nomor.
+  const found = nomor ? checkQueue(nomor) : null;
+  const result = found?.error ? null : found;
 
   function run(raw) {
     const next = checkQueue(raw);
@@ -28,10 +29,10 @@ export default function QueueCheck() {
     }
     setError('');
     setValue(next.nomor);
-    setResult(next);
+    setNomor(next.nomor);
   }
 
-  const waiting = result.status === 'menunggu';
+  const waiting = result?.status === 'menunggu';
 
   return (
     <section className="section section--panel section--tint" id="cek-antrian" aria-labelledby="judul-cek">
@@ -72,7 +73,7 @@ export default function QueueCheck() {
               <button className="btn btn--primary" type="submit">Cek status</button>
             </div>
             <p className="field__hint" id="nomor-bantuan">
-              Coba{' '}
+              {examples.length > 0 ? 'Coba ' : 'Belum ada antrian hari ini.'}
               {examples.map((example, index) => (
                 <span key={example}>
                   <button type="button" className="link-btn" onClick={() => run(example)}>{example}</button>
@@ -82,22 +83,22 @@ export default function QueueCheck() {
             </p>
             <p className="field__error" id="nomor-galat" role="alert" hidden={!error}>{error}</p>
           </form>
-          <p className="check__note">Demo dengan data contoh Poli Umum. Belum terhubung ke sistem klinik.</p>
+          {!API && <p className="check__note">Demo dengan data contoh. Belum terhubung ke sistem klinik.</p>}
         </div>
 
         <div className="check__result-col">
           <article className="status-card" aria-live="polite" aria-labelledby="hasil-judul">
             <p className="status-card__label" id="hasil-judul">Nomor kamu</p>
             <div className="status-card__top">
-              <span className="status-card__number">{result.nomor}</span>
-              <StatusChip status={result.status}>{STATUS_LABEL[result.status]}</StatusChip>
+              <span className="status-card__number">{result?.nomor ?? '—'}</span>
+              {result && <StatusChip status={result.status}>{STATUS_LABEL[result.status]}</StatusChip>}
             </div>
             <dl className="status-card__rows">
-              <div><dt>Sedang dipanggil</dt><dd>{calledLabel}</dd></div>
+              {result && <div><dt>Sedang dipanggil</dt><dd>{result.dipanggil}</dd></div>}
               {waiting && <div><dt>Sisa antrian</dt><dd>{result.sisa}</dd></div>}
               {waiting && <div><dt>Estimasi</dt><dd>{result.estimasi}</dd></div>}
             </dl>
-            <p className="status-card__advice">{result.saran}</p>
+            <p className="status-card__advice">{result?.saran ?? 'Masukkan nomor di tiketmu untuk melihat statusnya.'}</p>
           </article>
 
           <dl className="legend" aria-label="Arti status antrian">
