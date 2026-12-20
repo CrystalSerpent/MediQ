@@ -1,0 +1,76 @@
+# MediQ: tiga kontainer + satu volume.
+#   docker compose up -d --build   → http://localhost:8080 (website)
+#                                    http://localhost:8081 (phpMyAdmin)
+name: mediq
+
+services:
+  # 1. Web server: Apache + PHP (website + API)
+  web:
+    build: .
+    container_name: mediq-web
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: db
+      DB_NAME: mediq
+      DB_USER: mediq
+      DB_PASSWORD: ${DB_PASSWORD:-mediq_lokal}
+      MEDIQ_TANGGAL: ${MEDIQ_TANGGAL:-}
+    # Saat kontainer db mati, pencarian namanya cepat gagal dan galat langsung tampil.
+    dns_opt: ["timeout:1", "attempts:1"]
+    volumes:
+      # Kode PHP dibaca langsung dari folder proyek: ubah file, langsung berlaku.
+      - ./backend:/var/www/api:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # 2. Basis data: MySQL
+  db:
+    image: mysql:8.4
+    container_name: mediq-db
+    environment:
+      MYSQL_DATABASE: mediq
+      MYSQL_USER: mediq
+      MYSQL_PASSWORD: ${DB_PASSWORD:-mediq_lokal}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_lokal}
+      TZ: Asia/Jakarta
+    volumes:
+      # Isi database disimpan di volume, jadi tetap ada walau kontainer dihapus.
+      - db_data:/var/lib/mysql
+      # Skema + data awal, dijalankan sekali saat volume masih kosong.
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Lewat TCP: baru sehat setelah inisialisasi selesai.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -umediq -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+  # 3. phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: mediq-phpmyadmin
+    ports:
+      - "127.0.0.1:8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  # 4. Tunnel (opsional): alamat internet https://….trycloudflare.com untuk website.
+  #    Hanya menyala kalau diminta, lihat bagian "Alamat internet" di DOCKER.md.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: mediq-tunnel
+    profiles: ["online"]
+    command: tunnel --no-autoupdate --url http://web:80
+    depends_on:
+      - web
+
+volumes:
+  db_data:
+    name: mediq_db_data

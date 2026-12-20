@@ -4,14 +4,13 @@ import Dialog from '../admin/Dialog.jsx';
 import CalendarDialog from './CalendarDialog.jsx';
 import { usePatient } from './PatientStore.jsx';
 import {
-  COMPLAINT_SUGGESTIONS, PATIENT_TYPES, POLI, POLI_INFO, addDays, availability, doctorOfPoli,
-  fmtLong, fmtSlot, isClinicOpen, poliOf, todayISO,
+  COMPLAINT_SUGGESTIONS, PATIENT_TYPES, activePoli, addDays, availability, doctorOfPoli,
+  fmtLong, fmtSlot, isClinicOpen, poliDesc, poliIcon, poliOf, todayISO,
 } from './data.js';
 import { Icon, PageHead, Stepper } from './ui.jsx';
+import { API } from '../server/api.js';
 
 const CRUMB_BASE = [{ label: 'Antrean', to: '/pasien/antrean/baru' }, { label: 'Daftar antrean online', to: '/pasien/antrean/baru' }];
-
-const POLI_ICON = { heart: 'heart', tooth: 'tooth', baby: 'baby', pulse: 'pulse' };
 
 // Tanggal awal: hari buka terdekat yang belum punya antrean aktif untuk pasien ini.
 function firstFreeDay(patientId, activeOn) {
@@ -29,13 +28,13 @@ function emptyDraft(family, poli, activeOn) {
     date: firstFreeDay(family[0].id, activeOn),
     type: 'Umum',
     complaint: '',
-    poli: poli && POLI.some((p) => p.code === poli) ? poli : '',
+    poli: poli && activePoli().some((p) => p.code === poli) ? poli : '',
   };
 }
 
 // /pasien/antrean/baru: daftar antrean online, 3 langkah (Figma 1–3).
 export default function BookingPage() {
-  const { family, createBooking, activeOn } = usePatient();
+  const { family, createBooking, activeOn, busy } = usePatient();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const uid = useId();
@@ -64,9 +63,9 @@ export default function BookingPage() {
     setStep(3);
   };
 
-  const submit = () => {
-    if (conflict) return;
-    const booking = createBooking({
+  const submit = async () => {
+    if (conflict || busy) return;
+    const booking = await createBooking({
       poli: draft.poli,
       date: draft.date,
       patientId: draft.patientId,
@@ -74,7 +73,7 @@ export default function BookingPage() {
       type: draft.type,
       complaint: draft.complaint.trim(),
     });
-    navigate(`/pasien/antrean/${booking.key}`, { state: { baru: true } });
+    if (booking) navigate(`/pasien/antrean/${booking.key}`, { state: { baru: true } });
   };
 
   const restart = () => {
@@ -160,10 +159,9 @@ export default function BookingPage() {
         <div className="pt-form">
           <fieldset className="pt-poli">
             <legend className="visually-hidden">Poli tujuan</legend>
-            {POLI.map((p) => {
+            {activePoli().map((p) => {
               const avail = availability(p.code, draft.date);
-              const doctor = doctorOfPoli(p.code);
-              const info = POLI_INFO[p.code];
+              const doctor = doctorOfPoli(p.code, draft.date);
               return (
                 <label key={p.code} className="pt-poli__card" data-disabled={!avail.open || undefined}>
                   <input
@@ -174,9 +172,9 @@ export default function BookingPage() {
                     disabled={!avail.open}
                     onChange={() => { set('poli', p.code); setPoliError(''); }}
                   />
-                  <span className="pt-poli__icon"><Icon name={POLI_ICON[info.icon]} size={22} /></span>
+                  <span className="pt-poli__icon"><Icon name={poliIcon(p.code)} size={22} /></span>
                   <span className="pt-poli__name">{p.name}</span>
-                  <span className="pt-poli__desc">{info.desc}</span>
+                  <span className="pt-poli__desc">{poliDesc(p)}</span>
                   <span className="pt-poli__meta">
                     {doctor.name}<br />
                     {avail.open ? `${fmtSlot(avail.slot)} · sisa ${avail.left} nomor` : avail.reason}
@@ -199,7 +197,7 @@ export default function BookingPage() {
             <div><dt>Nama pasien</dt><dd>{patient.name}</dd></div>
             <div><dt>Jenis pasien</dt><dd>{draft.type}</dd></div>
             <div><dt>Poli</dt><dd>{chosen.name} · {chosen.room}</dd></div>
-            <div><dt>Dokter</dt><dd>{doctorOfPoli(draft.poli).name}</dd></div>
+            <div><dt>Dokter</dt><dd>{doctorOfPoli(draft.poli, draft.date).name}</dd></div>
             <div><dt>Keluhan</dt><dd>{draft.complaint.trim() || 'Belum diisi (opsional)'}</dd></div>
             <div><dt>Tanggal kunjungan</dt><dd>{fmtLong(draft.date)}<br /><span className="pt-summary__sub">Jam praktik {fmtSlot(availability(draft.poli, draft.date).slot)}</span></dd></div>
           </dl>
@@ -210,12 +208,12 @@ export default function BookingPage() {
           )}
           <div className="pt-actions pt-actions--split">
             <button className="pt-link-btn" type="button" onClick={() => setStep(1)}><Icon name="arrowLeft" size={16} /> Ubah pilihan</button>
-            <button className="btn btn--primary" type="button" onClick={submit} disabled={Boolean(conflict)}>Daftar antrean</button>
+            <button className="btn btn--primary" type="button" onClick={submit} disabled={Boolean(conflict) || busy}>{busy ? 'Mendaftarkan…' : 'Daftar antrean'}</button>
           </div>
         </div>
       )}
 
-      <p className="pt-foot-note">Data contoh · belum terhubung ke server.</p>
+      {!API && <p className="pt-foot-note">Data contoh · belum terhubung ke server.</p>}
 
       <CalendarDialog
         open={calendarOpen}

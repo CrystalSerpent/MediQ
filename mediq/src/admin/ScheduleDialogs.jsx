@@ -36,7 +36,7 @@ export function ScheduleDialog({ doctor, onClose, onSaved }) {
 
   const setDay = (key, patch) => setWeek((w) => ({ ...w, [key]: { ...w[key], ...patch } }));
 
-  function save() {
+  async function save() {
     const next = {};
     DAYS.forEach((d) => {
       const s = week[d.key];
@@ -48,7 +48,7 @@ export function ScheduleDialog({ doctor, onClose, onSaved }) {
     if (!changed) next.form = 'Belum ada jam yang diubah.';
     setErrors(next);
     if (Object.keys(next).length) return;
-    dispatch({ type: 'UPDATE_SCHEDULE', doctorId: doctor.id, week: result, reason: reason.trim() });
+    if (!(await dispatch({ type: 'UPDATE_SCHEDULE', doctorId: doctor.id, week: result, reason: reason.trim() }))) return;
     onSaved(`Jadwal ${doctor.name} disimpan.`);
   }
 
@@ -122,7 +122,7 @@ export function QuotaDialog({ doctor, onClose, onSaved }) {
   const usedCount = open ? used(doctor.id) : 0;
   const n = parseInt(value, 10);
 
-  function save() {
+  async function save() {
     const next = {};
     if (!Number.isInteger(n) || n < 1 || n > 200) next.value = 'Isi angka 1–200.';
     else if (n < usedCount) next.value = `Tidak bisa di bawah ${usedCount}: sudah ${usedCount} nomor diambil hari ini.`;
@@ -130,7 +130,7 @@ export function QuotaDialog({ doctor, onClose, onSaved }) {
     if (reason.trim().length < 3) next.reason = 'Tulis alasan singkat perubahan.';
     setErrors(next);
     if (Object.keys(next).length) return;
-    dispatch({ type: 'UPDATE_QUOTA', doctorId: doctor.id, quota: n, reason: reason.trim() });
+    if (!(await dispatch({ type: 'UPDATE_QUOTA', doctorId: doctor.id, quota: n, reason: reason.trim() }))) return;
     onSaved(`Kuota ${doctor.name} menjadi ${n} pasien per hari.`);
   }
 

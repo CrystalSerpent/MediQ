@@ -75,13 +75,45 @@ Pasien harus menunggu di klinik tanpa kepastian berapa lama mereka akan menunggu
 | Student ID | Nama | Peran |
 |---|---|---|
 | 25523120 | Ahmad Azzuri Pakalessy | Project Management |
-| 25523115 | Muchmamad Aril Kurniawan | Frontend |
+| 25523115 | Muchamad Aril Kurniawan | Frontend |
 | 25523241 | Muhammad Zulfahmi Radityo | System Architect |
 | 25523135 | Alfian Nur Saputro | QA Engineer / Tester |
 | 21523080 | Satrio Damar Ramadhan | Back End |
 
 ---
 
-## 6. Desain
+## 6. Menjalankan
+
+Butuh Docker Desktop. Di folder proyek:
+
+```
+docker compose up -d --build
+```
+
+| Kontainer | Isi | Alamat |
+|---|---|---|
+| `mediq-web` | Web server: Apache + PHP, melayani website React dan API | http://localhost:8080 |
+| `mediq-db` | Basis data: MySQL, isinya disimpan di volume `mediq_db_data` | hanya di jaringan Docker |
+| `mediq-phpmyadmin` | phpMyAdmin | http://localhost:8081 |
+
+Akun contoh, volume, alamat internet, dan langkah demo ada di [DOCKER.md](DOCKER.md).
+
+### Struktur folder
+
+| Folder | Isi |
+|---|---|
+| `mediq/` | Frontend React |
+| `backend/` | API PHP |
+| `database/` | Skema dan data awal MySQL |
+| `docker/` | Konfigurasi Apache dan skrip uji |
+
+### Status prototipe
+
+- **Sudah berjalan:** daftar antrean online, tiket dan status antrean, pemanggilan per poli, pasien walk-in, jadwal dan kuota dokter, serta data klinik.
+- **Belum dibuat:** rekam medis, layar TV ruang tunggu, dan login Google sungguhan (masih akun demo).
+
+---
+
+## 7. Desain
 
 Wireframe dan prototype UI (alur pasien, layar TV ruang tunggu, dan dashboard petugas) tersedia di Figma: [Wireframe Antrian Klinik](https://www.figma.com/design/zgm6pVJ6OAjkPHayVS4XMs)

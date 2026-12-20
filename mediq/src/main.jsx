@@ -5,12 +5,13 @@ import './styles/tokens.css';
 import './styles/base.css';
 import App from './App.jsx';
 import { AuthProvider } from './auth/AuthContext.jsx';
+import DataGate from './server/DataGate.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AuthProvider>
-        <App />
+        <DataGate render={() => <App />} />
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

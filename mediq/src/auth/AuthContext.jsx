@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { checkStaffLogin } from './demoAccounts.js';
+import { API, api } from '../server/api.js';
+import { checkStaffLogin } from './staff.js';
 import { signInWithGoogle, signOutGoogle } from './firebase.js';
 import { getProfile, saveProfile } from './profiles.js';
 
-// Sesi login (demo). Disimpan di sessionStorage supaya bertahan saat halaman
-// dimuat ulang, dan hilang saat tab ditutup. Nanti diganti token/cookie dari backend.
+// Data pengguna yang sedang masuk, untuk tampilan. Disimpan di sessionStorage supaya
+// bertahan saat halaman dimuat ulang. Hak akses sebenarnya diperiksa server lewat
+// cookie sesi PHP; tanpa server, ini hanya sesi demo.
 const KEY = 'mediq.sesi';
 const AuthContext = createContext(null);
 
@@ -25,7 +27,7 @@ export const LOGIN_PATH = { pasien: '/masuk', staf: '/admin/masuk' };
 const AREAS = {
   pasien: ['/pasien'],
   petugas: ['/admin/antrean'],
-  admin_klinik: ['/admin/antrean', '/admin/jadwal'],
+  admin_klinik: ['/admin/antrean', '/admin/jadwal', '/admin/klinik'],
 };
 
 export const isStaff = (user) => Boolean(user && STAFF_ROLES.includes(user.role));
@@ -70,7 +72,7 @@ export function AuthProvider({ children }) {
   // diarahkan dulu ke /lengkapi-data.
   const loginGoogle = useCallback(async (demoKind) => {
     const google = await signInWithGoogle(demoKind);
-    const profile = getProfile(google.uid);
+    const profile = API ? (await api('/pasien/masuk', { uid: google.uid })).profile : getProfile(google.uid);
     return signIn({
       role: 'pasien',
       title: 'Pasien',
@@ -82,9 +84,10 @@ export function AuthProvider({ children }) {
     });
   }, [signIn]);
 
-  const completeProfile = useCallback((data) => {
+  const completeProfile = useCallback(async (data) => {
     if (!user) return;
-    saveProfile(user.uid, { ...data, email: user.email, joinedAt: new Date().toISOString() });
+    if (API) await api('/pasien/profil', data);
+    else saveProfile(user.uid, { ...data, email: user.email, joinedAt: new Date().toISOString() });
     const next = { ...user, name: data.name, needsProfile: false };
     saveSession(next);
     setUser(next);
@@ -110,6 +113,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
+    if (API) api('/keluar', { area: isStaff(readSession()) ? 'staf' : 'pasien' }).catch(() => {});
     saveSession(null);
     setUser(null);
     signOutGoogle().catch(() => {});

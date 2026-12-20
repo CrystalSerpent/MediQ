@@ -2,39 +2,36 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Dialog from '../admin/Dialog.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { getProfile, removeProfile } from '../auth/profiles.js';
-import { clearPatientData } from './PatientStore.jsx';
+import { usePatient } from './PatientStore.jsx';
 import { Avatar, Icon, PageHead } from './ui.jsx';
 
 // /pasien/pengaturan: nonaktifkan / hapus akun (Figma "hapus/nonaktif akun").
-// DEMO: nonaktifkan = keluar; hapus = profil & data demo dihapus dari browser ini.
-// Nanti: POST /pasien/akun/nonaktif dan DELETE /pasien/akun.
+// Tanpa server: nonaktifkan = keluar; hapus = profil & data demo dihapus dari browser ini.
 export default function SettingsPage() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const profile = getProfile(user.uid) ?? {};
+  const { profile, deactivate: deactivateAccount, removeAccount } = usePatient();
+  const [error, setError] = useState('');
   const [dialog, setDialog] = useState(null); // 'nonaktif' | 'hapus'
   const [understood, setUnderstood] = useState(false);
 
   const close = () => { setDialog(null); setUnderstood(false); };
 
-  const deactivate = () => {
+  const leave = async (action, info) => {
     close();
+    try {
+      await action();
+    } catch (e) { setError(e.message); return; }
     logout();
-    navigate('/masuk?info=nonaktif', { replace: true });
+    navigate(`/masuk?info=${info}`, { replace: true });
   };
-
-  const remove = () => {
-    removeProfile(user.uid);
-    clearPatientData(user.uid);
-    close();
-    logout();
-    navigate('/masuk?info=dihapus', { replace: true });
-  };
+  const deactivate = () => leave(deactivateAccount, 'nonaktif');
+  const remove = () => leave(removeAccount, 'dihapus');
 
   return (
     <>
       <PageHead crumbs={[{ label: 'Akun', to: '/pasien/profil' }, { label: 'Pengaturan akun' }]} title="Pengaturan akun" intro="Kelola akunmu dengan aman." />
+      {error && <p className="pt-alert" role="alert">{error}</p>}
 
       <section className="pt-card pt-card--flush pt-settings">
         <div className="pt-settings__banner">

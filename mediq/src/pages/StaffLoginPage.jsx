@@ -4,7 +4,7 @@ import { ROLE_LABEL, destinationFor, isStaff, useAuth } from '../auth/AuthContex
 import { DEMO_STAFF } from '../auth/demoAccounts.js';
 import LoginShell, { SignedInNotice } from './LoginShell.jsx';
 
-const SHOW_DEMO = true; // kotak akun demo, selama backend belum tersambung
+const SHOW_DEMO = true; // kotak akun demo, selama masih prototipe
 
 // /admin/masuk: login staf klinik (petugas, admin klinik) dengan email/username + kata sandi.
 export default function StaffLoginPage() {
@@ -38,7 +38,15 @@ export default function StaffLoginPage() {
 
     submitting.current = true;
     setBusy(true);
-    const signedIn = await loginStaff(identity, password);
+    let signedIn;
+    try {
+      signedIn = await loginStaff(identity, password);
+    } catch (error) {
+      submitting.current = false;
+      setBusy(false);
+      setFailed(error.message);
+      return;
+    }
     setBusy(false);
     if (!signedIn || signedIn.inactive) {
       submitting.current = false;
@@ -81,7 +89,9 @@ export default function StaffLoginPage() {
           <p className="login-alert" role="alert">
             {failed === 'nonaktif'
               ? 'Akun ini sedang dinonaktifkan. Hubungi admin klinik untuk mengaktifkannya kembali.'
-              : 'Email/username atau kata sandi salah. Periksa lagi, lalu coba masuk.'}
+              : failed === 'salah'
+                ? 'Email/username atau kata sandi salah. Periksa lagi, lalu coba masuk.'
+                : failed}
           </p>
         )}
 
@@ -155,7 +165,7 @@ export default function StaffLoginPage() {
       {SHOW_DEMO && (
         <details className="login-demo">
           <summary>Akun demo</summary>
-          <p>Belum terhubung ke server. Pilih akun untuk mengisi formulir:</p>
+          <p>Pilih akun untuk mengisi formulir:</p>
           <ul>
             {DEMO_STAFF.map((account) => (
               <li key={account.username}>

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { isActive, usePatient } from './PatientStore.jsx';
-import { POLI, availability, doctorOfPoli, fmtLong, fmtMedium, fmtSlot, poliOf, todayISO } from './data.js';
+import { activePoli, availability, doctorOfPoli, fmtLong, fmtMedium, fmtSlot, poliOf, todayISO } from './data.js';
 import { BookingChip, Icon, PageHead } from './ui.jsx';
 
 // /pasien: beranda portal pasien.
@@ -44,7 +44,7 @@ export default function HomePage() {
             {active.map((b) => (
               <Link key={b.key} className="pt-active__card" to={b.status === 'berubah' ? `/pasien/jadwal?notif=${b.notification}` : `/pasien/antrean/${b.key}`}>
                 <span className="pt-active__top"><span className="pt-active__num">{b.id}</span><BookingChip status={b.status} /></span>
-                <span className="pt-active__poli">{poliOf(b.poli).name} · {doctorOfPoli(b.poli).name}</span>
+                <span className="pt-active__poli">{poliOf(b.poli).name} · {doctorOfPoli(b.poli, b.date).name}</span>
                 <span className="pt-active__meta">{b.patientName} · {fmtMedium(b.date)}</span>
                 <span className="pt-active__cta">{b.status === 'berubah' ? 'Lihat perubahan jadwal' : 'Lihat tiket'} <Icon name="arrowRight" size={16} /></span>
               </Link>
@@ -56,7 +56,7 @@ export default function HomePage() {
       <section className="pt-section" aria-labelledby="judul-hari-ini">
         <h2 className="pt-section__title" id="judul-hari-ini">Poli hari ini</h2>
         <ul className="pt-today">
-          {POLI.map((p) => {
+          {activePoli().map((p) => {
             const a = availability(p.code, today);
             return (
               <li key={p.code} className="pt-card pt-today__item">

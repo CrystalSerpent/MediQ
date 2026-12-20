@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Dialog from '../admin/Dialog.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { getProfile, saveProfile } from '../auth/profiles.js';
 import { usePatient } from './PatientStore.jsx';
 import { fmtShort, poliOf, doctorOfPoli } from './data.js';
 import { Avatar, BookingChip, Icon, PageHead } from './ui.jsx';
@@ -12,10 +11,9 @@ const fmtJoined = (iso) => (iso ? new Intl.DateTimeFormat('id-ID', { day: 'numer
 
 // /pasien/profil: profil pasien (Figma "Profil Pasien").
 export default function ProfilePage() {
-  const { user, updateUser } = useAuth();
-  const { bookings, dispatch } = usePatient();
+  const { user } = useAuth();
+  const { bookings, profile, saveMe } = usePatient();
   const uid = useId();
-  const [profile, setProfile] = useState(() => getProfile(user.uid) ?? {});
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '' });
   const [errors, setErrors] = useState({});
@@ -29,7 +27,7 @@ export default function ProfilePage() {
     setEditing(true);
   };
 
-  const save = () => {
+  const save = async () => {
     const found = {};
     if (form.name.trim().length < 3) found.name = 'Nama minimal 3 huruf.';
     const phone = form.phone.replace(/\D/g, '').replace(/^62/, '0');
@@ -37,10 +35,12 @@ export default function ProfilePage() {
     setErrors(found);
     if (Object.keys(found).length) return;
     const next = { ...profile, name: form.name.trim(), phone };
-    saveProfile(user.uid, next);
-    updateUser({ name: next.name });
-    dispatch({ type: 'RENAME_SELF', name: next.name });
-    setProfile(next);
+    try {
+      await saveMe(next);
+    } catch (error) {
+      setErrors({ [error.kode === 'HP_TIDAK_VALID' ? 'phone' : 'name']: error.message });
+      return;
+    }
     setEditing(false);
     setSaved('Profil tersimpan.');
   };

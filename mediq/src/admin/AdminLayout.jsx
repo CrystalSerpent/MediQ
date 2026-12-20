@@ -1,11 +1,13 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { AdminProvider } from './AdminStore.jsx';
+import { nowDate } from './data.js';
 import { useAuth } from '../auth/AuthContext.jsx';
+import { API } from '../server/api.js';
 import './AdminLayout.css';
 
-const today = new Intl.DateTimeFormat('id-ID', {
+const fmtToday = new Intl.DateTimeFormat('id-ID', {
   weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
-}).format(new Date());
+});
 
 function QueueIcon() {
   return (
@@ -73,8 +75,8 @@ export default function AdminLayout() {
 
         <div className="adm-main">
           <div className="adm-topline">
-            <span>{today}</span>
-            <span className="adm-demo">Data contoh · belum terhubung ke server</span>
+            <span>{fmtToday.format(nowDate())}</span>
+            {!API && <span className="adm-demo">Data contoh · belum terhubung ke server</span>}
           </div>
           <main id="isi-admin" className="adm-content">
             <Outlet />

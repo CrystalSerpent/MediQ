@@ -1,0 +1,17 @@
+# Menyalakan ketiga kontainer di server GitHub dan mengujinya (docker/uji.sh).
+name: Uji Docker
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash docker/uji.sh

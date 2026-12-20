@@ -1,0 +1,15 @@
+// GitHub Codespaces: menjalankan ketiga kontainer di server GitHub.
+// Di GitHub: Code → Codespaces → Create codespace, lalu buka tab Ports.
+{
+  "name": "MediQ",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postStartCommand": "docker compose up -d --build",
+  "forwardPorts": [8080, 8081],
+  "portsAttributes": {
+    "8080": { "label": "Website MediQ", "onAutoForward": "openBrowser" },
+    "8081": { "label": "phpMyAdmin" }
+  }
+}

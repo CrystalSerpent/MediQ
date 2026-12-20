@@ -36,7 +36,7 @@ Peran dan aksesnya (dokter **tidak** punya akun; rekam medis diisi staf klinik d
 |---|---|---|---|
 | `pasien` | `/masuk` (Google) | `/pasien` | `/pasien/*` |
 | `petugas` | `/admin/masuk` | `/admin/antrean` | Antrean |
-| `admin_klinik` | `/admin/masuk` | `/admin/antrean` | Antrean + Jadwal Dokter |
+| `admin_klinik` | `/admin/masuk` | `/admin/antrean` | Antrean + Jadwal Dokter + Data Klinik |
 
 Tanpa login, halaman terlindungi diarahkan ke halaman masuk yang sesuai (`?lanjut=` membawa kembali
 setelah berhasil). Petugas yang membuka `/admin/jadwal` atau `/admin/klinik` melihat pesan "Menu ini khusus admin klinik".
@@ -56,7 +56,7 @@ src/
 │   ├── SiteHeader        → header + menu HP
 │   ├── Hero              → hero model PM: latar biru penuh, dokter & pasien, baris fakta
 │   ├── HowItWorks        → Cara kerja (4 langkah)
-│   ├── QueueCheck        → Cek status antrian (demo)
+│   ├── QueueCheck        → Cek status antrian
 │   ├── Schedule          → Poli & dokter hari ini
 │   ├── Faq               → Pertanyaan umum
 │   ├── CtaBand           → ajakan penutup
@@ -67,13 +67,14 @@ src/
 ├── auth/                 → sesi login (AuthContext), login Google (firebase.js), profil pasien (profiles.js), akun staf demo
 ├── admin/                → halaman petugas
 │   ├── AdminLayout       → sidebar (desktop) / bilah atas (HP)
-│   ├── AdminStore.jsx    → state & aturan antrean/jadwal (reducer); tiap aksi = calon endpoint API
-│   ├── data.js           → DATA CONTOH: poli, dokter, jadwal, kuota, antrean, riwayat
+│   ├── AdminStore.jsx    → data & aksi admin: lewat API, atau reducer dengan data contoh
+│   ├── data.js           → poli, dokter, jadwal, kuota, antrean: data contoh, diganti data server bila ada
 │   ├── QueuePage         → manajemen antrean + WalkinDialog
 │   ├── SchedulePage      → jadwal mingguan, kuota, riwayat + ScheduleDialogs
 │   └── Dialog.jsx        → dialog modal (<dialog> bawaan)
-├── data/                 → isi yang mudah diganti: menu, jadwal poli, FAQ
-├── lib/queueDemo.js      → logika demo cek antrian (ganti dengan API backend)
+├── server/               → sambungan ke API PHP: api.js, DataGate (layar galat), useServerState
+├── data/                 → isi yang mudah diganti: menu, FAQ
+├── lib/queueDemo.js      → cek status antrian dari nomor tiket
 └── assets/               → hero-dokter-pasien.webp, faq-pasien-hp.webp
 ```
 
@@ -92,8 +93,9 @@ Pada `hero-dokter-pasien.webp`, emblem institusi di jas dokter sudah dihapus (re
 
 ## Catatan
 
-- Jadwal poli (`src/data/schedule.js`) dan cek antrian (`src/lib/queueDemo.js`) masih **data contoh**.
-- Tombol "Ambil nomor" mengarah ke halaman `ambil-antrian` yang belum dibuat.
+- **Dua mode.** Dibangun dengan `VITE_API=1` (dipakai `Dockerfile`), semua data dibaca dan disimpan lewat API PHP
+  ke MySQL. Tanpa itu (`npm run dev`), website memakai **data contoh** di browser.
+  Catatan di bawah tentang data contoh hanya berlaku untuk mode kedua. Cara menjalankan Docker: `DOCKER.md`.
 - **Login pasien = Google lewat Firebase.** Selama `mediq/.env.local` belum berisi konfigurasi Firebase,
   aplikasi berjalan dalam *mode demo*: tombol Google langsung memakai akun contoh **Rani Wulandari**,
   dan di kotak "Mode demo" ada tombol untuk mencoba alur pengguna baru (Bima Saputra → `/lengkapi-data`).

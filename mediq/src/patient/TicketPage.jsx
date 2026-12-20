@@ -21,13 +21,13 @@ function useQrSvg(text) {
   return svg;
 }
 
-// Status langsung: hanya untuk antrean hari ini. Nomor yang sedang dipanggil
-// diambil dari data contoh antrean admin.
+// Status langsung: hanya untuk antrean hari ini.
 function liveStatus(booking) {
   if (booking.date !== todayISO()) return null;
   const calling = INITIAL_QUEUE.find((q) => q.poli === booking.poli && q.status === 'dipanggil');
   const current = calling ? calling.number : 0;
-  const ahead = Math.max(booking.number - current - 1, 0);
+  const ahead = booking.status === 'dipanggil' ? 0
+    : INITIAL_QUEUE.filter((q) => q.poli === booking.poli && q.status === 'menunggu' && q.number < booking.number).length;
   return { current, ahead, minutes: (ahead + 1) * AVG_MINUTES };
 }
 
@@ -45,11 +45,13 @@ export default function TicketPage() {
   if (!booking) return <Navigate to="/pasien/riwayat" replace />;
 
   const poli = poliOf(booking.poli);
-  const doctor = doctorOfPoli(booking.poli);
+  const doctor = doctorOfPoli(booking.poli, booking.date);
   const slot = availability(booking.poli, booking.date).slot;
   const fresh = Boolean(state?.baru);
   const active = isActive(booking);
-  const live = liveStatus(booking);
+  const live = active ? liveStatus(booking) : null;
+  // Nomor yang sudah dipanggil tidak bisa dibatalkan sendiri oleh pasien.
+  const cancellable = ['checkin', 'berubah'].includes(booking.status);
 
   return (
     <>
@@ -118,7 +120,7 @@ export default function TicketPage() {
           </div>
           <div className="pt-links">
             <Link className="pt-link" to="/pasien">Kembali ke beranda</Link>
-            {active && <button className="pt-link pt-link--danger" type="button" onClick={() => setCancelOpen(true)}>Batalkan antrean</button>}
+            {cancellable && <button className="pt-link pt-link--danger" type="button" onClick={() => setCancelOpen(true)}>Batalkan antrean</button>}
           </div>
         </div>
       </div>

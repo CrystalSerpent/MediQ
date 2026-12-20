@@ -5,7 +5,9 @@ import Dialog from './Dialog.jsx';
 import { todayKey, useAdmin } from './AdminStore.jsx';
 import { DAYS } from './data.js';
 import { ROLE_LABEL, useAuth } from '../auth/AuthContext.jsx';
-import { addStaff, listStaff, resetStaffPassword, setStaffActive } from '../auth/demoAccounts.js';
+import { addStaff, listStaff, resetStaffPassword, setStaffActive } from '../auth/staff.js';
+import { API } from '../server/api.js';
+import ServerErrorDialog from '../server/ServerErrorDialog.jsx';
 import './ClinicPage.css';
 
 // Data klinik (khusus admin klinik): dokter, poli, dan akun staf.
@@ -72,7 +74,7 @@ function DoctorDialog({ target, onClose, onSaved }) {
 
   const options = state.poli.filter((p) => p.active || p.code === editing?.poli);
 
-  function save() {
+  async function save() {
     const name = f.values.name.trim().replace(/\s+/g, ' ');
     const spec = f.values.spec.trim();
     const { poli } = f.values;
@@ -90,10 +92,10 @@ function DoctorDialog({ target, onClose, onSaved }) {
     f.setErrors(next);
     if (Object.keys(next).length) return;
     if (editing) {
-      dispatch({ type: 'UPDATE_DOCTOR', id: editing.id, name, spec, poli });
+      if (!(await dispatch({ type: 'UPDATE_DOCTOR', id: editing.id, name, spec, poli }))) return;
       onSaved(`Data ${name} disimpan.`);
     } else {
-      dispatch({ type: 'ADD_DOCTOR', name, spec, poli });
+      if (!(await dispatch({ type: 'ADD_DOCTOR', name, spec, poli }))) return;
       onSaved(`${name} ditambahkan. Atur jam praktiknya di Jadwal Dokter.`);
     }
   }
@@ -147,13 +149,13 @@ function DoctorStatusDialog({ doctor, onClose, onSaved }) {
     : '';
   const poliOff = !turningOff && !poliOf(doctor.poli).active;
 
-  function save() {
+  async function save() {
     if (blocked) return;
     if (turningOff && f.values.reason.trim().length < 3) {
       f.setErrors({ reason: 'Tulis alasan singkat, mis. pindah tugas atau cuti panjang.' });
       return;
     }
-    dispatch({ type: 'SET_DOCTOR_ACTIVE', id: doctor.id, active: !turningOff, reason: f.values.reason.trim() });
+    if (!(await dispatch({ type: 'SET_DOCTOR_ACTIVE', id: doctor.id, active: !turningOff, reason: f.values.reason.trim() }))) return;
     onSaved(turningOff ? `${doctor.name} dinonaktifkan.` : `${doctor.name} aktif kembali.`);
   }
 
@@ -288,7 +290,7 @@ function PoliDialog({ target, onClose, onSaved }) {
     }
   }
 
-  function save() {
+  async function save() {
     const code = f.values.code.trim().toUpperCase();
     const name = f.values.name.trim().replace(/\s+/g, ' ');
     const room = f.values.room.trim();
@@ -304,10 +306,10 @@ function PoliDialog({ target, onClose, onSaved }) {
     f.setErrors(next);
     if (Object.keys(next).length) return;
     if (editing) {
-      dispatch({ type: 'UPDATE_POLI', code: editing.code, patch: { name, room, desc } });
+      if (!(await dispatch({ type: 'UPDATE_POLI', code: editing.code, patch: { name, room, desc } }))) return;
       onSaved(`${name} disimpan.`);
     } else {
-      dispatch({ type: 'ADD_POLI', poli: { code, name, room, desc } });
+      if (!(await dispatch({ type: 'ADD_POLI', poli: { code, name, room, desc } }))) return;
       onSaved(`${name} ditambahkan. Tambahkan dokter untuk poli ini supaya bisa menerima antrean.`);
     }
   }
@@ -358,9 +360,9 @@ function PoliStatusDialog({ poli, onClose, onSaved }) {
   const blocked = turningOff && running > 0
     ? `Masih ada ${running} antrean berjalan di ${poli.name} hari ini. Nonaktifkan setelah antrean selesai.`
     : '';
-  const save = () => {
+  const save = async () => {
     if (blocked) return;
-    dispatch({ type: 'UPDATE_POLI', code: poli.code, patch: { active: !turningOff } });
+    if (!(await dispatch({ type: 'UPDATE_POLI', code: poli.code, patch: { active: !turningOff } }))) return;
     onSaved(turningOff ? `${poli.name} dinonaktifkan.` : `${poli.name} aktif kembali.`);
   };
   return (
@@ -451,7 +453,7 @@ function StaffDialog({ open, onClose, onCreated }) {
     if (open) { f.setValues({ name: '', username: '', email: '', role: 'petugas' }); f.setErrors({}); }
   }
 
-  function save() {
+  async function save() {
     const name = f.values.name.trim().replace(/\s+/g, ' ');
     const username = f.values.username.trim().toLowerCase();
     const email = f.values.email.trim().toLowerCase();
@@ -460,7 +462,7 @@ function StaffDialog({ open, onClose, onCreated }) {
     if (!/^[a-z0-9._]{3,20}$/.test(username)) next.username = '3–20 karakter: huruf kecil, angka, titik, atau garis bawah.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) next.email = 'Isi email yang valid, mis. nama@klinik-mediq.id.';
     if (Object.keys(next).length) { f.setErrors(next); return; }
-    const result = addStaff({ name, username, email, role: f.values.role });
+    const result = await addStaff({ name, username, email, role: f.values.role });
     if (result.error) { f.setErrors(result.error); return; }
     onCreated({ name, username, password: result.password });
   }
@@ -538,11 +540,13 @@ function PasswordDialog({ info, onClose }) {
   );
 }
 
-function StaffStatusDialog({ staff, onClose, onSaved }) {
+function StaffStatusDialog({ staff, onClose, onSaved, onError }) {
   if (!staff) return <Dialog open={false} onClose={onClose} />;
   const turningOff = staff.active;
-  const save = () => {
-    setStaffActive(staff.username, !turningOff);
+  const save = async () => {
+    try {
+      await setStaffActive(staff.username, !turningOff);
+    } catch (error) { onError(error.message); return; }
     onSaved(turningOff ? `Akun ${staff.user.name} dinonaktifkan.` : `Akun ${staff.user.name} aktif kembali.`);
   };
   return (
@@ -559,13 +563,19 @@ function StaffStatusDialog({ staff, onClose, onSaved }) {
   );
 }
 
-function ResetDialog({ staff, onClose, onDone }) {
+function ResetDialog({ staff, onClose, onDone, onError }) {
   if (!staff) return <Dialog open={false} onClose={onClose} />;
+  const save = async () => {
+    try {
+      const password = await resetStaffPassword(staff.username);
+      onDone({ name: staff.user.name, username: staff.username, password, reset: true });
+    } catch (error) { onError(error.message); }
+  };
   return (
     <Dialog
       open
       onClose={onClose}
-      onSubmit={() => onDone({ name: staff.user.name, username: staff.username, password: resetStaffPassword(staff.username), reset: true })}
+      onSubmit={save}
       title={`Reset kata sandi ${staff.user.name}?`}
       description="Kata sandi lama langsung tidak berlaku. Sistem membuat kata sandi sementara yang baru."
       footer={foot(onClose, 'Reset kata sandi', true)}
@@ -575,12 +585,15 @@ function ResetDialog({ staff, onClose, onDone }) {
 
 function StaffTab({ onMessage }) {
   const { user } = useAuth();
-  const [list, setList] = useState(listStaff);
+  const [list, setList] = useState(null);
+  const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
   const [cred, setCred] = useState(null);
   const [toggle, setToggle] = useState(null);
   const [reset, setReset] = useState(null);
-  const refresh = () => setList(listStaff());
+  const refresh = () => listStaff().then(setList).catch((e) => setError(e.message));
+  useEffect(() => { refresh(); }, []);
+  if (!list) return <><p className="adm-empty" role="status">Memuat akun staf…</p><ServerErrorDialog message={error} onClose={() => setError('')} /></>;
   const activeAdmins = list.filter((s) => s.active && s.user.role === 'admin_klinik').length;
 
   return (
@@ -637,12 +650,15 @@ function StaffTab({ onMessage }) {
         </table>
       </div>
       <p className="cl-foot">
-        Akun yang ditambahkan di sini tersimpan di browser ini dan bisa langsung dipakai di halaman masuk staf.
+        {API
+          ? 'Akun yang ditambahkan di sini bisa langsung dipakai di halaman masuk staf.'
+          : 'Akun yang ditambahkan di sini tersimpan di browser ini dan bisa langsung dipakai di halaman masuk staf.'}
       </p>
       <StaffDialog open={adding} onClose={() => setAdding(false)} onCreated={(c) => { setAdding(false); refresh(); setCred(c); }} />
       <PasswordDialog info={cred} onClose={() => { if (cred) onMessage(cred.reset ? `Kata sandi ${cred.name} sudah direset.` : `Akun ${cred.name} siap dipakai.`); setCred(null); }} />
-      <StaffStatusDialog staff={toggle} onClose={() => setToggle(null)} onSaved={(t) => { setToggle(null); refresh(); onMessage(t); }} />
-      <ResetDialog staff={reset} onClose={() => setReset(null)} onDone={(c) => { setReset(null); setCred(c); }} />
+      <StaffStatusDialog onError={setError} staff={toggle} onClose={() => setToggle(null)} onSaved={(t) => { setToggle(null); refresh(); onMessage(t); }} />
+      <ResetDialog onError={setError} staff={reset} onClose={() => setReset(null)} onDone={(c) => { setReset(null); setCred(c); }} />
+      <ServerErrorDialog message={error} onClose={() => setError('')} />
     </section>
   );
 }

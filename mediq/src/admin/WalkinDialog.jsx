@@ -42,7 +42,7 @@ export default function WalkinDialog({ open, onClose, defaultPoli, onAdded }) {
     if (errors[key]) setErrors((e) => ({ ...e, [key]: '' }));
   };
 
-  function submit() {
+  async function submit() {
     if (blocked) return;
     const next = {};
     const name = form.name.trim();
@@ -57,9 +57,10 @@ export default function WalkinDialog({ open, onClose, defaultPoli, onAdded }) {
     }
     setErrors(next);
     if (Object.keys(next).length) return;
-    dispatch({ type: 'ADD_WALKIN', poli, name, nik });
+    const result = await dispatch({ type: 'ADD_WALKIN', poli, name, nik, wa });
+    if (!result) return;
     const number = Math.max(0, ...state.queue.filter((e) => e.poli === poli).map((e) => e.number)) + 1;
-    onAdded(poli, `${poli}-${String(number).padStart(3, '0')}`, name);
+    onAdded(poli, result.ticket ?? `${poli}-${String(number).padStart(3, '0')}`, name);
   }
 
   return (

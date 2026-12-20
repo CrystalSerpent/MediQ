@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Dialog from '../admin/Dialog.jsx';
 import { CancelDialog } from './TicketPage.jsx';
 import { usePatient } from './PatientStore.jsx';
-import { POLI, availability, doctorOfPoli, fmtLong, fmtMedium, fmtSlot, poliOf, todayISO } from './data.js';
+import { activePoli, availability, doctorOfPoli, fmtLong, fmtMedium, fmtSlot, poliOf, todayISO } from './data.js';
 import { Icon, PageHead } from './ui.jsx';
 
 const TABS = [
@@ -99,7 +99,7 @@ export default function SchedulePage() {
                 {selected.affects ? 'Berdampak ke antreanmu' : 'Info'}
               </span>
               <h2 className="pt-notif__heading">{selected.title}</h2>
-              <p className="pt-notif__meta">{poliOf(selected.poli).name} · {doctorOfPoli(selected.poli).name} · {fmtLong(selected.date)}</p>
+              <p className="pt-notif__meta">{poliOf(selected.poli).name} · {doctorOfPoli(selected.poli, selected.date).name} · {fmtLong(selected.date)}</p>
 
               <div className="pt-change">
                 <div><span>Jadwal lama</span><strong className="pt-change__old">{selected.from}</strong></div>
@@ -138,7 +138,7 @@ export default function SchedulePage() {
         footer={<button className="btn btn--outline btn--sm" type="button" onClick={() => setPracticeOpen(false)}>Tutup</button>}
       >
         <ul className="pt-practice">
-          {POLI.map((p) => {
+          {activePoli().map((p) => {
             const a = availability(p.code, todayISO());
             return (
               <li key={p.code}>

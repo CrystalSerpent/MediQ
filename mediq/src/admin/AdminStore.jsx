@@ -1,10 +1,15 @@
 import { createContext, useContext, useMemo, useReducer } from 'react';
 import {
-  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME,
+  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, nowDate,
 } from './data.js';
+import { useAuth } from '../auth/AuthContext.jsx';
+import { API } from '../server/api.js';
+import ServerErrorDialog from '../server/ServerErrorDialog.jsx';
+import { useServerState } from '../server/useServerState.js';
 
-// Penyimpanan data admin (sementara di memori). Setiap aksi di sini kelak
-// menjadi satu panggilan API: POST /antrean/panggil, PATCH /jadwal/:dokter, dst.
+// Data admin. Tersambung ke server: ServerAdminProvider, setiap aksi dikirim ke
+// POST /api/admin/aksi dan aturannya diperiksa PHP. Tanpa server: reducer di bawah,
+// data contoh di memori dengan aksi yang sama.
 
 const AdminContext = createContext(null);
 
@@ -27,7 +32,7 @@ const findDoctorOfPoli = (list, schedule, code) => {
 export const EMPTY_WEEK = Object.fromEntries(DAYS.map((d) => [d.key, null]));
 
 const DAY_KEYS = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
-export const todayKey = () => DAY_KEYS[new Date().getDay()];
+export const todayKey = () => DAY_KEYS[nowDate().getDay()];
 
 let seq = 0;
 const nextId = (prefix) => `${prefix}-${Date.now()}-${(seq += 1)}`;
@@ -169,29 +174,50 @@ const initialState = () => ({
   history: INITIAL_HISTORY,
 });
 
-// `by` = nama staf yang sedang login; dicatat di riwayat perubahan.
-export function AdminProvider({ by = STAFF_NAME, children }) {
+// Fungsi pencarian yang dipakai semua halaman admin.
+function buildValue(state, dispatch) {
+  const poliOf = (code) => findPoli(state.poli, code);
+  const doctorOf = (id) => findDoctor(state.doctors, id);
+  const doctorOfPoli = (code) => findDoctorOfPoli(state.doctors, state.schedule, code);
+  // kuota terpakai = semua nomor hari ini kecuali yang batal
+  const used = (doctorId) => {
+    const poli = doctorOf(doctorId).poli;
+    return state.queue.filter((e) => e.poli === poli && e.status !== 'batal').length;
+  };
+  // antrean yang masih berjalan hari ini di satu poli (menunggu/dipanggil/dilewati)
+  const activeInPoli = (code) => state.queue.filter((e) => e.poli === code && ACTIVE.includes(e.status)).length;
+  return {
+    state, dispatch, used, poliOf, doctorOf, doctorOfPoli, activeInPoli,
+    activePoli: state.poli.filter((p) => p.active),
+    activeDoctors: state.doctors.filter((d) => d.active),
+  };
+}
+
+// dispatch(aksi) → Promise: hasilnya kosong (null) bila aksi ditolak.
+function ServerAdminProvider({ children }) {
+  const { logout } = useAuth();
+  const { state, send, error, clearError } = useServerState('/admin', '/admin/aksi', logout);
+  const value = useMemo(() => state && buildValue(state, send), [state, send]);
+  if (!value) return <p className="adm-empty" role="status">Memuat data…</p>;
+  return (
+    <AdminContext.Provider value={value}>
+      {children}
+      <ServerErrorDialog message={error} onClose={clearError} />
+    </AdminContext.Provider>
+  );
+}
+
+function DemoAdminProvider({ by = STAFF_NAME, children }) {
   const [state, rawDispatch] = useReducer(reducer, undefined, initialState);
-  const value = useMemo(() => {
-    const dispatch = (action) => rawDispatch({ ...action, by });
-    const poliOf = (code) => findPoli(state.poli, code);
-    const doctorOf = (id) => findDoctor(state.doctors, id);
-    const doctorOfPoli = (code) => findDoctorOfPoli(state.doctors, state.schedule, code);
-    // kuota terpakai = semua nomor hari ini kecuali yang batal
-    const used = (doctorId) => {
-      const poli = doctorOf(doctorId).poli;
-      return state.queue.filter((e) => e.poli === poli && e.status !== 'batal').length;
-    };
-    // antrean yang masih berjalan hari ini di satu poli (menunggu/dipanggil/dilewati)
-    const activeInPoli = (code) => state.queue.filter((e) => e.poli === code && ACTIVE.includes(e.status)).length;
-    return {
-      state, dispatch, used, poliOf, doctorOf, doctorOfPoli, activeInPoli,
-      activePoli: state.poli.filter((p) => p.active),
-      activeDoctors: state.doctors.filter((d) => d.active),
-    };
-  }, [state, by]);
+  const value = useMemo(() => buildValue(state, async (action) => {
+    rawDispatch({ ...action, by });
+    return {};
+  }), [state, by]);
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }
+
+// `by` = nama staf yang sedang login; dicatat di riwayat perubahan (di server: dari sesi).
+export const AdminProvider = API ? ServerAdminProvider : DemoAdminProvider;
 
 export function useAdmin() {
   const value = useContext(AdminContext);

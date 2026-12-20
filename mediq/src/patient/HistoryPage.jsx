@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Dialog from '../admin/Dialog.jsx';
 import { isActive, usePatient } from './PatientStore.jsx';
+import { API } from '../server/api.js';
 import { BOOKING_STATUS, doctorOfPoli, fmtMedium, fmtShort, poliOf } from './data.js';
 import { BookingChip, PageHead } from './ui.jsx';
 
@@ -29,8 +30,8 @@ export default function HistoryPage() {
   ];
 
   const action = (b) => {
-    if (b.status === 'checkin') return <Link className="pt-row-btn" to={`/pasien/antrean/${b.key}`}>Lihat tiket</Link>;
     if (b.status === 'berubah') return <Link className="pt-row-btn" to={`/pasien/jadwal?notif=${b.notification}`}>Lihat jadwal</Link>;
+    if (isActive(b)) return <Link className="pt-row-btn" to={`/pasien/antrean/${b.key}`}>Lihat tiket</Link>;
     return <button className="pt-row-btn" type="button" onClick={() => setDetail(b)}>Detail</button>;
   };
 
@@ -86,7 +87,7 @@ export default function HistoryPage() {
           </div>
         )}
         <div className="pt-card__foot">
-          <span>{rows.length} antrean · data contoh</span>
+          <span>{rows.length} antrean{!API && ' · data contoh'}</span>
           <span>Pilih antrean untuk melihat detail.</span>
         </div>
       </section>

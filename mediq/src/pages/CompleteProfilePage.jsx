@@ -26,6 +26,7 @@ export default function CompleteProfilePage() {
   const refs = { name: useRef(null), nik: useRef(null), phone: useRef(null), agree: useRef(null) };
   const [form, setForm] = useState({ name: user?.name ?? '', nik: '', phone: '', agree: false });
   const [errors, setErrors] = useState({});
+  const [busy, setBusy] = useState(false);
 
   if (!user || user.role !== 'pasien') return <Navigate to="/masuk" replace />;
   if (!user.needsProfile) return <Navigate to="/pasien" replace />;
@@ -35,13 +36,24 @@ export default function CompleteProfilePage() {
     setForm((f) => ({ ...f, [key]: value }));
   };
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     const found = validate(form);
     setErrors(found);
     const first = ['name', 'nik', 'phone', 'agree'].find((k) => found[k]);
     if (first) { refs[first].current?.focus(); return; }
-    completeProfile({ name: form.name.trim(), nik: form.nik.replace(/\s/g, ''), phone: normalizePhone(form.phone) });
+    setBusy(true);
+    try {
+      await completeProfile({ name: form.name.trim(), nik: form.nik.replace(/\s/g, ''), phone: normalizePhone(form.phone) });
+    } catch (error) {
+      setBusy(false);
+      if (error.status === 401) { logout(); return; }
+      const key = { HP_TIDAK_VALID: 'phone', DATA_TIDAK_VALID: 'name' }[error.kode] ?? 'nik';
+      setErrors({ [key]: error.message });
+      refs[key].current?.focus();
+      return;
+    }
     navigate('/pasien', { replace: true });
   };
 
@@ -79,7 +91,7 @@ export default function CompleteProfilePage() {
           {err('agree')}
         </div>
 
-        <button className="btn login__submit" type="submit">Simpan dan lanjutkan</button>
+        <button className="btn login__submit" type="submit" disabled={busy} aria-busy={busy}>{busy ? 'Menyimpan…' : 'Simpan dan lanjutkan'}</button>
       </form>
 
       <div className="login__links">

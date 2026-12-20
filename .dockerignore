@@ -1,0 +1,8 @@
+*
+!backend
+!docker
+!mediq
+mediq/node_modules
+mediq/dist
+mediq/tools
+**/.env*
