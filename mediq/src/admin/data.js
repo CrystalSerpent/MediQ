@@ -18,6 +18,14 @@ export let DOCTORS = [
   { id: 'andi', name: 'drg. Andi Wijaya', spec: 'Dokter gigi', poli: 'B', active: true },
   { id: 'maya', name: 'dr. Maya Lestari', spec: 'Dokter umum (KIA)', poli: 'C', active: true },
   { id: 'budi', name: 'dr. Budi Santoso, Sp.PD', spec: 'Spesialis penyakit dalam', poli: 'D', active: true },
+  { id: 'fadli', name: 'dr. Fadli Rahman', spec: 'Dokter umum', poli: 'A', active: true },
+  { id: 'sinta', name: 'dr. Sinta Maharani', spec: 'Dokter umum', poli: 'A', active: true },
+  { id: 'nabila', name: 'drg. Nabila Putri', spec: 'Dokter gigi', poli: 'B', active: true },
+  { id: 'reza', name: 'drg. Reza Firmansyah', spec: 'Dokter gigi', poli: 'B', active: true },
+  { id: 'laras', name: 'dr. Laras Ayuningtyas', spec: 'Dokter umum (KIA)', poli: 'C', active: true },
+  { id: 'dian', name: 'dr. Dian Kusuma', spec: 'Dokter umum (KIA)', poli: 'C', active: true },
+  { id: 'ratih', name: 'dr. Ratih Permatasari, Sp.PD', spec: 'Spesialis penyakit dalam', poli: 'D', active: true },
+  { id: 'bambang', name: 'dr. Bambang Suryadi, Sp.PD', spec: 'Spesialis penyakit dalam', poli: 'D', active: true },
 ];
 
 export const DEFAULT_QUOTA = 20;
@@ -29,18 +37,29 @@ export const DAYS = [
   { key: 'kamis', short: 'Kam', label: 'Kamis' },
   { key: 'jumat', short: 'Jum', label: 'Jumat' },
   { key: 'sabtu', short: 'Sab', label: 'Sabtu' },
+  { key: 'minggu', short: 'Min', label: 'Minggu' },
 ];
 
-const slot = (start, end) => ({ start, end });
+// Klinik buka 24 jam setiap hari. Dokter tiap poli bergiliran, satu dokter jaga per hari.
+export const FULL_DAY = { start: '00:00', end: '23:59' };
+export const fmtSlot = (s) => {
+  if (!s) return 'Libur';
+  if (s.start === FULL_DAY.start && s.end === FULL_DAY.end) return '24 jam';
+  return `${s.start.replace(':', '.')}–${s.end.replace(':', '.')}`;
+};
+const jaga = (...days) => Object.fromEntries(DAYS.map((d) => [d.key, days.includes(d.key) ? FULL_DAY : null]));
+const GILIRAN = [jaga('senin', 'kamis'), jaga('selasa', 'jumat', 'minggu'), jaga('rabu', 'sabtu')];
 
 export let INITIAL_SCHEDULE = {
-  rina: { senin: slot('08:00', '14:00'), selasa: slot('08:00', '14:00'), rabu: slot('08:00', '14:00'), kamis: slot('08:00', '14:00'), jumat: slot('08:00', '11:30'), sabtu: slot('08:00', '12:00') },
-  andi: { senin: slot('09:00', '13:00'), selasa: null, rabu: slot('09:00', '13:00'), kamis: slot('09:00', '13:00'), jumat: null, sabtu: slot('09:00', '12:00') },
-  maya: { senin: slot('13:00', '17:00'), selasa: slot('13:00', '17:00'), rabu: null, kamis: slot('13:00', '17:00'), jumat: slot('13:00', '16:00'), sabtu: null },
-  budi: { senin: slot('08:00', '12:00'), selasa: null, rabu: slot('08:00', '12:00'), kamis: null, jumat: slot('08:00', '11:00'), sabtu: null },
+  rina: GILIRAN[0], fadli: GILIRAN[1], sinta: GILIRAN[2],
+  andi: GILIRAN[0], nabila: GILIRAN[1], reza: GILIRAN[2],
+  maya: GILIRAN[0], laras: GILIRAN[1], dian: GILIRAN[2],
+  budi: GILIRAN[0], ratih: GILIRAN[1], bambang: GILIRAN[2],
 };
 
-export let INITIAL_QUOTA = { rina: 30, andi: 15, maya: 20, budi: 20 };
+export let INITIAL_QUOTA = {
+  rina: 30, fadli: 30, sinta: 30, andi: 15, nabila: 15, reza: 15, maya: 20, laras: 20, dian: 20, budi: 20, ratih: 20, bambang: 20,
+};
 
 const NAMES = [
   'Ahmad Fauzi', 'Siti Rahmawati', 'Budi Hartono', 'Dewi Lestari', 'Rizky Pratama', 'Nur Aisyah',
@@ -89,7 +108,7 @@ export let INITIAL_QUEUE = [
 export const INITIAL_HISTORY = [
   { id: 'h3', at: '2026-11-17T09:12:00', doctorId: 'andi', field: 'Jadwal Selasa', from: '09.00–13.00', to: 'Libur', reason: 'Cuti pelatihan', by: 'Siti Aminah' },
   { id: 'h2', at: '2026-11-16T15:40:00', doctorId: 'rina', field: 'Kuota harian', from: '25', to: '30', reason: 'Permintaan pasien tinggi', by: 'Siti Aminah' },
-  { id: 'h1', at: '2026-11-14T08:05:00', doctorId: 'maya', field: 'Jadwal Jumat', from: '13.00–17.00', to: '13.00–16.00', reason: 'Rapat rutin klinik', by: 'Rudi Hartono' },
+  { id: 'h1', at: '2026-11-14T08:05:00', doctorId: 'maya', field: 'Jadwal Kamis', from: '13.00–17.00', to: '24 jam', reason: 'Klinik buka 24 jam', by: 'Rudi Hartono' },
 ];
 
 // Hanya terisi bila tersambung ke API:

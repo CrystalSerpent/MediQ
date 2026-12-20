@@ -23,13 +23,15 @@ tunggu() { # tunggu "pola": sampai /api/data membalas sesuai pola
 echo "1. Menyalakan tiga kontainer"
 docker compose up -d --build --wait || exit 1
 tunggu HTTP200
-jalan=$(docker compose ps --services --status running | sort | tr '\n' ' ')
+jalan=$(docker compose ps --services --status running | grep -v tunnel | sort | tr '\n' ' ')
 cek "web, db, phpmyadmin berjalan" "db phpmyadmin web" "$jalan"
 
 echo "2. Website dan API"
 cek "halaman depan" 'id="root".*HTTP200' "$(get umum / | tr '\n' ' ')"
 cek "alamat dalam (/admin/antrean)" 'id="root".*HTTP200' "$(get umum /admin/antrean | tr '\n' ' ')"
 cek "data poli dari MySQL" 'Poli Umum.*HTTP200' "$(get umum /api/data)"
+jaga=$(docker compose exec -T db sh -c 'mysql -N -umediq -p"$MYSQL_PASSWORD" mediq -e "SELECT COUNT(DISTINCT d.id_poli, j.hari) FROM jadwal_praktik j JOIN dokter d USING (id_dokter) WHERE j.praktik AND d.status_aktif AND d.id_poli <= 4" 2>/dev/null' | tr -d '\r')
+cek "empat poli punya dokter tujuh hari" '^28$' "$jaga"
 cek "phpMyAdmin" 'phpMyAdmin' "$(curl -sS -m 30 -L http://localhost:8081/ 2>&1)"
 cek "API admin butuh login" 'HTTP401' "$(get umum /api/admin)"
 cek "kata sandi salah ditolak" 'HTTP403' "$(post umum /api/staf/masuk '{"identity":"siti","password":"salah"}')"
@@ -51,7 +53,7 @@ for n in $(seq 1 13); do
 done
 cek "pasien mendaftar ($kode)" 'HTTP200' "$balas"
 cek "daftar dua kali di hari sama ditolak" 'SUDAH_ADA_ANTREAN_AKTIF' "$(post rani /api/pasien/aksi "{\"type\":\"ADD_BOOKING\",\"poli\":\"A\",\"date\":\"$tgl\",\"patientId\":\"2\",\"patientType\":\"Umum\",\"complaint\":\"\"}")"
-cek "hari Minggu/di luar batas ditolak" 'DI_LUAR_BATAS_TANGGAL' "$(post rani /api/pasien/aksi '{"type":"ADD_BOOKING","poli":"A","date":"2020-01-01","patientId":"2"}')"
+cek "tanggal di luar batas ditolak" 'DI_LUAR_BATAS_TANGGAL' "$(post rani /api/pasien/aksi '{"type":"ADD_BOOKING","poli":"A","date":"2020-01-01","patientId":"2"}')"
 
 echo "4. Database dimatikan"
 docker compose stop db

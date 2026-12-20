@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useReducer } from 'react';
 import {
-  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, nowDate,
+  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, fmtSlot, nowDate,
 } from './data.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { API } from '../server/api.js';
@@ -16,8 +16,7 @@ const AdminContext = createContext(null);
 export const ACTIVE = ['menunggu', 'dipanggil', 'dilewati'];
 export const pad = (n) => String(n).padStart(3, '0');
 export const ticket = (entry) => `${entry.poli}-${pad(entry.number)}`;
-export const fmtTime = (t) => t.replace(':', '.');
-export const fmtSlot = (s) => (s ? `${fmtTime(s.start)}–${fmtTime(s.end)}` : 'Libur');
+export { fmtSlot };
 
 // Poli & dokter disimpan di state (bisa ditambah/diubah admin klinik), jadi
 // pencariannya lewat useAdmin(): poliOf, doctorOf, doctorOfPoli.
@@ -180,8 +179,10 @@ function buildValue(state, dispatch) {
   const doctorOf = (id) => findDoctor(state.doctors, id);
   const doctorOfPoli = (code) => findDoctorOfPoli(state.doctors, state.schedule, code);
   // kuota terpakai = semua nomor hari ini kecuali yang batal
+  // nomor yang diambil hari ini; 0 bila dokter itu tidak jaga hari ini
   const used = (doctorId) => {
-    const poli = doctorOf(doctorId).poli;
+    const { poli } = doctorOf(doctorId);
+    if (doctorOfPoli(poli)?.id !== doctorId) return 0;
     return state.queue.filter((e) => e.poli === poli && e.status !== 'batal').length;
   };
   // antrean yang masih berjalan hari ini di satu poli (menunggu/dipanggil/dilewati)

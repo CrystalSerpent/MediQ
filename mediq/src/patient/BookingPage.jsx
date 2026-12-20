@@ -5,18 +5,18 @@ import CalendarDialog from './CalendarDialog.jsx';
 import { usePatient } from './PatientStore.jsx';
 import {
   COMPLAINT_SUGGESTIONS, PATIENT_TYPES, activePoli, addDays, availability, doctorOfPoli,
-  fmtLong, fmtSlot, isClinicOpen, poliDesc, poliIcon, poliOf, todayISO,
+  fmtLong, fmtSlot, poliDesc, poliIcon, poliOf, todayISO,
 } from './data.js';
 import { Icon, PageHead, Stepper } from './ui.jsx';
 import { API } from '../server/api.js';
 
 const CRUMB_BASE = [{ label: 'Antrean', to: '/pasien/antrean/baru' }, { label: 'Daftar antrean online', to: '/pasien/antrean/baru' }];
 
-// Tanggal awal: hari buka terdekat yang belum punya antrean aktif untuk pasien ini.
+// Tanggal awal: hari terdekat yang belum punya antrean aktif untuk pasien ini.
 function firstFreeDay(patientId, activeOn) {
   let iso = todayISO();
   for (let i = 0; i < 14; i += 1) {
-    if (isClinicOpen(iso) && !activeOn(patientId, iso)) return iso;
+    if (!activeOn(patientId, iso)) return iso;
     iso = addDays(iso, 1);
   }
   return todayISO();

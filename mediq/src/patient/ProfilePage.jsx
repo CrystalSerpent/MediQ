@@ -88,7 +88,7 @@ export default function ProfilePage() {
                 {recent.map((b) => (
                   <li key={b.key}>
                     <strong>{b.id}</strong>
-                    <span>{poliOf(b.poli).name} · {doctorOfPoli(b.poli).name}<small>{fmtShort(b.date)} · {b.patientName}</small></span>
+                    <span>{poliOf(b.poli).name} · {doctorOfPoli(b.poli, b.date).name}<small>{fmtShort(b.date)} · {b.patientName}</small></span>
                     <BookingChip status={b.status} />
                   </li>
                 ))}

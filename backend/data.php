@@ -3,11 +3,11 @@ declare(strict_types=1);
 
 // Membaca data dari MySQL dalam bentuk yang dipakai website.
 
-const HARI = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'];
+const HARI = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
 
 function hariDari(string $tanggal): string
 {
-    return [...HARI, 'minggu'][(int) (new DateTime($tanggal))->format('N') - 1];
+    return HARI[(int) (new DateTime($tanggal))->format('N') - 1];
 }
 
 function hariIni(): string
@@ -18,6 +18,7 @@ function hariIni(): string
 function fmtJam(?string $mulai, ?string $selesai): string
 {
     if (!$mulai || !$selesai) return 'Libur';
+    if (substr($mulai, 0, 5) === '00:00' && substr($selesai, 0, 5) === '23:59') return '24 jam';
     return str_replace(':', '.', substr($mulai, 0, 5) . '–' . substr($selesai, 0, 5));
 }
 
@@ -43,14 +44,13 @@ function bacaKlinik(): array
     $doctors = array_map(fn ($d) => [
         'id' => (string) $d['id_dokter'], 'name' => $d['nama_dokter'], 'spec' => $d['spesialisasi'] ?? '',
         'poli' => $d['kode'], 'active' => (bool) $d['status_aktif'],
-    ], semua('SELECT d.*, p.kode FROM dokter d JOIN poli p USING (id_poli) ORDER BY d.id_dokter'));
+    ], semua('SELECT d.*, p.kode FROM dokter d JOIN poli p USING (id_poli) ORDER BY p.kode, d.id_dokter'));
 
     $schedule = [];
     $quota = [];
     foreach (semua('SELECT * FROM jadwal_praktik') as $j) {
         $id = (string) $j['id_dokter'];
         $quota[$id] = (int) $j['kuota'];
-        if (!in_array($j['hari'], HARI, true)) continue;
         $schedule[$id][$j['hari']] = $j['praktik']
             ? ['start' => substr($j['jam_mulai'], 0, 5), 'end' => substr($j['jam_selesai'], 0, 5)]
             : null;
