@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import Dialog from '../admin/Dialog.jsx';
-import { BOOKING_WINDOW_DAYS, addDays, fmtLong, fromISO, isClinicOpen, toISO, todayISO } from './data.js';
+import { BOOKING_WINDOW_DAYS, addDays, fmtLong, fromISO, toISO, todayISO } from './data.js';
 import { Icon } from './ui.jsx';
 
 const WEEKDAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 const monthLabel = (date) => new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(date);
 
-// Pilih tanggal kunjungan: hari ini s.d. 30 hari ke depan, Minggu tutup.
+// Pilih tanggal kunjungan: hari ini s.d. 30 hari ke depan. Klinik buka setiap hari.
 export default function CalendarDialog({ open, value, onClose, onSelect }) {
   const today = todayISO();
   const last = addDays(today, BOOKING_WINDOW_DAYS);
@@ -33,7 +33,7 @@ export default function CalendarDialog({ open, value, onClose, onSelect }) {
       open={open}
       onClose={onClose}
       title="Pilih tanggal kunjungan"
-      description={`Bisa daftar mulai hari ini sampai ${fmtLong(last)}. Klinik tutup hari Minggu.`}
+      description={`Bisa daftar mulai hari ini sampai ${fmtLong(last)}. Klinik buka setiap hari, 24 jam.`}
       footer={<button className="btn btn--outline btn--sm" type="button" onClick={onClose}>Tutup</button>}
     >
       <div className="pt-cal">
@@ -50,8 +50,7 @@ export default function CalendarDialog({ open, value, onClose, onSelect }) {
           {WEEKDAYS.map((d) => <span key={d} className="pt-cal__wd" role="columnheader">{d}</span>)}
           {cells.map((iso, i) => {
             if (!iso) return <span key={`x${i}`} aria-hidden="true" />;
-            const closed = !isClinicOpen(iso);
-            const disabled = iso < today || iso > last || closed;
+            const disabled = iso < today || iso > last;
             const selected = iso === value;
             return (
               <button
@@ -61,7 +60,7 @@ export default function CalendarDialog({ open, value, onClose, onSelect }) {
                 data-today={iso === today || undefined}
                 aria-pressed={selected}
                 disabled={disabled}
-                aria-label={`${fmtLong(iso)}${closed ? ', klinik tutup' : ''}${iso === today ? ', hari ini' : ''}`}
+                aria-label={`${fmtLong(iso)}${iso === today ? ', hari ini' : ''}`}
                 onClick={() => onSelect(iso)}
               >
                 {fromISO(iso).getDate()}

@@ -159,7 +159,6 @@ function ubahJadwal(array $isi, array $staf): void
     $alasan = teks($isi, 'reason', 200, 3);
     $polaJam = '/^([01]\d|2[0-3]):[0-5]\d$/';
     foreach (semua('SELECT * FROM jadwal_praktik WHERE id_dokter = ?', [$d['id_dokter']]) as $j) {
-        if (!in_array($j['hari'], HARI, true)) continue;
         $s = $isi['week'][$j['hari']] ?? null;
         $mulai = $s['start'] ?? null;
         $selesai = $s['end'] ?? null;
@@ -192,8 +191,9 @@ function ubahKuota(array $isi, array $staf): void
     $alasan = teks($isi, 'reason', 200, 3);
     $kuota = (int) ($isi['quota'] ?? 0);
     if ($kuota < 1 || $kuota > 200) throw new Galat(422, 'KUOTA_TIDAK_VALID', 'Kuota harus 1–200.');
-    // Kuota dihitung per poli per hari, sama seperti di buatAntrean().
-    $terpakai = (int) nilai("SELECT COUNT(*) FROM antrean a JOIN jadwal_praktik j USING (id_jadwal) JOIN dokter d USING (id_dokter)
+    // Kuota dihitung per poli per hari, sama seperti di buatAntrean(). Hanya berlaku untuk dokter yang jaga hari ini.
+    $jaga = (int) (jadwalPoli($d['kode'], hariIni())['id_dokter'] ?? 0) === (int) $d['id_dokter'];
+    $terpakai = !$jaga ? 0 : (int) nilai("SELECT COUNT(*) FROM antrean a JOIN jadwal_praktik j USING (id_jadwal) JOIN dokter d USING (id_dokter)
                              WHERE d.id_poli = ? AND a.tanggal = CURDATE() AND a.status <> 'batal'", [$d['id_poli']]);
     if ($kuota < $terpakai) throw new Galat(409, 'KUOTA_DI_BAWAH_TERPAKAI', "Sudah $terpakai nomor diambil hari ini.");
     $lama = (int) nilai('SELECT kuota FROM jadwal_praktik WHERE id_jadwal = ?', [$d['id_jadwal']]);

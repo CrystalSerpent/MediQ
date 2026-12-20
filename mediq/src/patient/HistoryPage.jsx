@@ -109,7 +109,7 @@ export default function HistoryPage() {
         {detail && (
           <dl className="pt-summary pt-summary--compact">
             <div><dt>Pasien</dt><dd>{detail.patientName} · {detail.type}</dd></div>
-            <div><dt>Poli</dt><dd>{poliOf(detail.poli).name} · {doctorOfPoli(detail.poli).name}</dd></div>
+            <div><dt>Poli</dt><dd>{poliOf(detail.poli).name} · {doctorOfPoli(detail.poli, detail.date).name}</dd></div>
             <div><dt>Keluhan</dt><dd>{detail.complaint || 'Tidak diisi'}</dd></div>
             <div><dt>Kode booking</dt><dd>{detail.code}</dd></div>
             {detail.cancelReason && <div><dt>Keterangan</dt><dd>{detail.cancelReason}</dd></div>}

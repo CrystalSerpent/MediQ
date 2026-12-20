@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Dialog from './Dialog.jsx';
 import { fmtSlot, useAdmin } from './AdminStore.jsx';
-import { DAYS } from './data.js';
+import { DAYS, FULL_DAY } from './data.js';
 
 function ReasonField({ value, onChange, error }) {
   return (
@@ -28,7 +28,7 @@ export function ScheduleDialog({ doctor, onClose, onSaved }) {
     setForId(doctor.id);
     setWeek(Object.fromEntries(DAYS.map((d) => [d.key, state.schedule[doctor.id][d.key]
       ? { on: true, ...state.schedule[doctor.id][d.key] }
-      : { on: false, start: '08:00', end: '12:00' }])));
+      : { on: false, ...FULL_DAY }])));
     setReason('');
     setErrors({});
   }
@@ -81,11 +81,11 @@ export function ScheduleDialog({ doctor, onClose, onSaved }) {
                 {s.on ? (
                   <span className="sch-day__times">
                     <label className="visually-hidden" htmlFor={`${d.key}-mulai`}>{d.label} mulai</label>
-                    <input id={`${d.key}-mulai`} type="time" step="900" value={s.start}
+                    <input id={`${d.key}-mulai`} type="time" value={s.start}
                       onChange={(e) => setDay(d.key, { start: e.target.value })} aria-invalid={errors[d.key] ? true : undefined} />
                     <span aria-hidden="true">–</span>
                     <label className="visually-hidden" htmlFor={`${d.key}-selesai`}>{d.label} selesai</label>
-                    <input id={`${d.key}-selesai`} type="time" step="900" value={s.end}
+                    <input id={`${d.key}-selesai`} type="time" value={s.end}
                       onChange={(e) => setDay(d.key, { end: e.target.value })} aria-invalid={errors[d.key] ? true : undefined} />
                   </span>
                 ) : (

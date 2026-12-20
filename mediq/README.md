@@ -115,7 +115,7 @@ Pada `hero-dokter-pasien.webp`, emblem institusi di jas dokter sudah dihapus (re
   | Admin klinik | `rudi` / `rudi@klinik-mediq.id` | `admin123` |
 - Portal pasien memakai **data contoh** (`src/patient/data.js`) yang disimpan di `sessionStorage` per akun.
   Poli, dokter, jadwal, dan kuota diambil dari data admin supaya konsisten. Aturan yang sudah jalan:
-  satu antrean aktif per pasien per hari, poli ditutup bila dokter libur / kuota habis / hari Minggu,
+  satu antrean aktif per pasien per hari, klinik buka 24 jam setiap hari, poli ditutup bila dokter libur / kuota habis,
   pendaftaran maksimal 30 hari ke depan. Antrean yang dibuat pasien **belum** muncul di halaman admin.
 - Tiket memakai **QR check-in** (kode booking). Pengingat lewat WhatsApp belum dibuat (masih 50/50).
 - Data admin hanya di memori: hilang saat halaman dimuat ulang. Aturan yang sudah dijalankan di

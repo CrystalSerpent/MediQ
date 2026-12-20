@@ -65,8 +65,9 @@ Matikan setelah demo: `docker compose stop tunnel`
 
 Mengulang dari data awal (menghapus semua isi database): `docker compose down -v`, lalu `docker compose up -d`.
 
-Klinik tutup hari Minggu. Untuk latihan di hari Minggu, salin `.env.example` menjadi `.env`,
-isi `MEDIQ_TANGGAL` dengan tanggal hari Senin, lalu `docker compose up -d`.
+Klinik buka 24 jam setiap hari: tiap poli punya tiga dokter yang bergiliran jaga.
+Untuk mencoba website seolah di tanggal lain, salin `.env.example` menjadi `.env`,
+isi `MEDIQ_TANGGAL`, lalu `docker compose up -d`.
 
 ## GitHub
 

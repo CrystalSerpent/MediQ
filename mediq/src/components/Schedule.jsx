@@ -8,7 +8,7 @@ import './Schedule.css';
 function rowOf(p) {
   const today = todayISO();
   const a = availability(p.code, today);
-  const quota = !a.slot ? { tone: 'off', label: a.reason === 'Klinik tutup' ? 'Tutup' : 'Libur' }
+  const quota = !a.slot ? { tone: 'off', label: 'Libur' }
     : !a.open ? { tone: 'off', label: 'Penuh', left: 0, total: a.total }
       : { ...(a.left <= Math.ceil(a.total * 0.2) ? { tone: 'warn', label: 'Hampir penuh' } : { tone: 'ok', label: 'Tersedia' }), left: a.left, total: a.total };
   return {
@@ -28,7 +28,7 @@ export default function Schedule() {
         <header className="section__head">
           <h2 className="section__title" id="judul-poli">Poli &amp; dokter hari ini</h2>
           <p className="section__intro">
-            Pilih poli yang kuotanya masih tersedia. Pendaftaran ditutup saat kuota habis atau dokter libur.
+            Klinik buka 24 jam setiap hari. Pilih poli yang kuotanya masih tersedia. Pendaftaran ditutup saat kuota habis atau dokter libur.
           </p>
         </header>
 
