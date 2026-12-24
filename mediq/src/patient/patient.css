@@ -36,7 +36,18 @@
 .pt-brand { gap: 10px; }
 .pt-brand .brand__mark { width: 32px; height: 32px; }
 .pt-brand .brand__name { font-size: 20px; }
-.pt-side__me-sm { display: inline-flex; border-radius: 50%; }
+.pt-side__me-sm { display: inline-flex; margin-left: auto; border-radius: 50%; }
+/* HP: menu samping (tempat tombol Keluar) disembunyikan, jadi tombolnya ada di bilah atas */
+.pt-logout-bar {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: 700 14px/1 var(--font-body);
+  cursor: pointer;
+}
 .pt-nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .pt-nav a {
   display: inline-flex;
@@ -577,7 +588,7 @@
     border-right: 1px solid var(--pt-line);
     border-bottom: 0;
   }
-  .pt-side__me-sm { display: none; }
+  .pt-side__me-sm, .pt-logout-bar { display: none; }
   .pt-brand { padding: 0 8px; }
   .pt-nav { flex-direction: column; overflow: visible; }
   .pt-nav a { justify-content: flex-start; padding: 0 16px; }
