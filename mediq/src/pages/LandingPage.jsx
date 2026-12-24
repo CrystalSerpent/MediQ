@@ -2,7 +2,7 @@ import SiteHeader from '../components/SiteHeader.jsx';
 import Hero from '../components/Hero.jsx';
 import HowItWorks from '../components/HowItWorks.jsx';
 import QueueCheck from '../components/QueueCheck.jsx';
-import Schedule from '../components/Schedule.jsx';
+import QueueBoard from '../components/QueueBoard.jsx';
 import Faq from '../components/Faq.jsx';
 import CtaBand from '../components/CtaBand.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -17,7 +17,7 @@ export default function LandingPage() {
         <Hero />
         <HowItWorks />
         <QueueCheck />
-        <Schedule />
+        <QueueBoard />
         <Faq />
         <CtaBand />
       </main>

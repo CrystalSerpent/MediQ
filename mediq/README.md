@@ -58,7 +58,7 @@ src/
 │   ├── Hero              → hero model PM: latar biru penuh, dokter & pasien, baris fakta
 │   ├── HowItWorks        → Cara kerja (4 langkah)
 │   ├── QueueCheck        → Cek status antrian
-│   ├── Schedule          → Poli & dokter hari ini
+│   ├── QueueBoard        → papan antrean tiap poli, tanpa login
 │   ├── Faq               → Pertanyaan umum
 │   ├── CtaBand           → ajakan penutup
 │   ├── SiteFooter        → footer
