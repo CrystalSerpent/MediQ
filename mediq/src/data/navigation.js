@@ -2,7 +2,7 @@
 export const mainNav = [
   { href: '#cara-kerja', label: 'Cara Kerja' },
   { href: '#poli-dokter', label: 'Poli & Dokter' },
-  { href: '#cek-antrian', label: 'Cek Antrian' },
+  { href: '#cek-antrian', label: 'Cek Antrean' },
 ];
 
 export const footerNav = [...mainNav, { href: '#faq', label: 'Pertanyaan Umum' }];

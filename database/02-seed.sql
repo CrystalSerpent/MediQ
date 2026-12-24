@@ -163,11 +163,14 @@ BEGIN
                         WHEN pol = 1 AND n = 8 THEN 'dilewati'
                         WHEN n < dipanggil THEN 'selesai'
                         WHEN n = dipanggil THEN 'dipanggil'
+                        -- walk-in dan dua nomor berikutnya sudah tiba di klinik
+                        WHEN n % 4 = 0 OR n <= dipanggil + 2 THEN 'check_in'
                         ELSE 'menunggu' END;
-          INSERT INTO antrean (id_pasien, id_jadwal, tanggal, no_antrean, kode_booking, sumber, status, created_at)
+          INSERT INTO antrean (id_pasien, id_jadwal, tanggal, no_antrean, kode_booking, sumber, status, waktu_checkin, checkin_via, checkin_oleh, created_at)
           VALUES (awal + n - 1, jad, tgl, n,
                   CONCAT('MQ-', DATE_FORMAT(tgl, '%Y%m%d'), '-', ELT(pol, 'A', 'B', 'C', 'D'), LPAD(n, 3, '0')),
                   IF(n % 4 = 0 AND h = 0, 'walk_in', 'online'), st,
+                  IF(st = 'check_in', NOW(), NULL), IF(st = 'check_in', 'petugas', NULL), IF(st = 'check_in', 2, NULL),
                   IF(h = 0, TIMESTAMP(tgl, SEC_TO_TIME(23400 + n * 420)), NOW()));
           SET n = n + 1;
         END WHILE;
@@ -200,6 +203,21 @@ CALL tambah_antrean_contoh(2, 'C', @kamis, 'Kontrol rutin', 'menunggu', 'bpjs');
 CALL tambah_antrean_contoh(1, 'A', @senin - INTERVAL 14 DAY, 'Batuk dan pilek', 'selesai', 'umum');
 CALL tambah_antrean_contoh(1, 'B', @senin - INTERVAL 21 DAY, 'Sakit gigi', 'batal', 'umum');
 CALL tambah_antrean_contoh(2, 'C', @senin - INTERVAL 28 DAY, 'Imunisasi', 'selesai', 'bpjs');
+
+-- Hasil pemeriksaan kunjungan yang sudah selesai (dicatat oleh Siti).
+INSERT INTO rekam_medis (id_antrean, id_pasien, id_dokter, diagnosis, catatan, dicatat_oleh, created_at)
+SELECT a.id_antrean, a.id_pasien, j.id_dokter,
+       IF(a.id_pasien = 1, 'Infeksi saluran napas atas ringan', 'Imunisasi rutin, kondisi anak sehat'),
+       IF(a.id_pasien = 1, 'Istirahat cukup dan banyak minum. Kembali bila demam lebih dari 3 hari.', 'Demam ringan setelah imunisasi adalah hal yang wajar.'),
+       2, TIMESTAMP(a.tanggal, '10:00:00')
+FROM antrean a JOIN jadwal_praktik j USING (id_jadwal)
+WHERE a.id_pasien IN (1, 2) AND a.status = 'selesai';
+INSERT INTO resep_obat (id_rekam, nama_obat, dosis, aturan_pakai, jumlah)
+SELECT id_rekam, IF(id_pasien = 1, 'Paracetamol', 'Paracetamol sirup'), IF(id_pasien = 1, '500 mg', '120 mg/5 ml'),
+       IF(id_pasien = 1, '3x sehari sesudah makan', 'Bila demam, sesuai petunjuk dokter'), IF(id_pasien = 1, '10 tablet', '1 botol')
+FROM rekam_medis;
+INSERT INTO resep_obat (id_rekam, nama_obat, dosis, aturan_pakai, jumlah)
+SELECT id_rekam, 'Ambroxol', '30 mg', '2x sehari sesudah makan', '10 tablet' FROM rekam_medis WHERE id_pasien = 1;
 
 INSERT INTO notifikasi (id_user, jenis, id_jadwal, id_riwayat, id_antrean, pesan, created_at)
 SELECT 4, 'jadwal_berubah', 18, 2, id_antrean, 'Antrean Nadia tetap berlaku. Dokter sekarang praktik 24 jam.', NOW() - INTERVAL 1 DAY

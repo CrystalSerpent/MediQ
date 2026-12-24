@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ROLE_LABEL, destinationFor, isStaff, useAuth } from '../auth/AuthContext.jsx';
+import { ROLE_LABEL, destinationFor, useAuth } from '../auth/AuthContext.jsx';
 import { DEMO_STAFF } from '../auth/demoAccounts.js';
 import LoginShell, { SignedInNotice } from './LoginShell.jsx';
 
@@ -69,8 +69,8 @@ export default function StaffLoginPage() {
   const describe = (...ids) => ids.filter(Boolean).join(' ') || undefined;
 
   if (user && !submitting.current) {
-    // Sesi staf yang membuka halaman yang tidak boleh untuk perannya, atau sesi pasien.
-    const wrongArea = !isStaff(user) || (next && destinationFor(user.role, next) !== next);
+    // Sesi staf yang membuka halaman yang tidak boleh untuk perannya.
+    const wrongArea = next && destinationFor(user.role, next) !== next;
     return (
       <LoginShell variant="staf">
         <h1>Masuk staf klinik</h1>

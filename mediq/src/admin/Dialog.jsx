@@ -2,7 +2,8 @@ import { useEffect, useId, useRef } from 'react';
 
 // Dialog modal memakai <dialog> bawaan browser: fokus terkunci, Esc menutup,
 // klik latar menutup. Dipakai untuk form yang perlu fokus penuh (walk-in, ubah jadwal).
-export default function Dialog({ open, onClose, title, description, children, footer, onSubmit }) {
+// `locked`: Esc & klik latar diabaikan, supaya isian yang belum disimpan tidak hilang.
+export default function Dialog({ open, onClose, title, description, children, footer, onSubmit, locked = false }) {
   const ref = useRef(null);
   const titleId = useId();
 
@@ -21,7 +22,8 @@ export default function Dialog({ open, onClose, title, description, children, fo
       // Event "close" bawaan bisa datang terlambat (setelah dialog dibuka lagi);
       // abaikan kalau saat itu dialog sudah terbuka kembali.
       onClose={() => { if (!ref.current?.open) onClose(); }}
-      onClick={(event) => { if (event.target === ref.current) onClose(); }}
+      onCancel={(event) => { if (locked && event.target === ref.current) event.preventDefault(); }}
+      onClick={(event) => { if (event.target === ref.current && !locked) onClose(); }}
     >
       {open && (
         <form

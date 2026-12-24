@@ -2,20 +2,20 @@ import './HowItWorks.css';
 
 const steps = [
   {
-    title: 'Pilih poli, dokter, dan jadwal',
-    body: 'Lihat dokter yang praktik hari ini beserta sisa kuotanya.',
+    title: 'Masuk dan isi data',
+    body: 'Masuk dengan akun Google. NIK dan nomor HP cukup diisi sekali.',
   },
   {
-    title: 'Isi data diri',
-    body: 'NIK atau No. RM, nama, dan nomor WhatsApp. Tidak perlu antre di loket.',
+    title: 'Pilih tanggal dan poli',
+    body: 'Lihat dokter yang bertugas dan sisa kuota di tanggal itu, sampai 30 hari ke depan.',
   },
   {
     title: 'Terima tiket',
-    body: <>Nomor antrian seperti <strong>A-015</strong> langsung muncul, lengkap dengan poli, dokter, dan jamnya.</>,
+    body: <>Nomor antrean seperti <strong>A-015</strong> langsung muncul, lengkap dengan poli, tanggal, dan kode booking.</>,
   },
   {
     title: 'Pantau, lalu berangkat',
-    body: 'Lihat nomor yang sedang dipanggil dan sisa antrian dari HP. Berangkat saat giliranmu sudah dekat.',
+    body: 'Lihat nomor yang sedang dipanggil dan urutanmu dari HP. Setelah tiba, check-in di loket.',
   },
 ];
 

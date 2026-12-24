@@ -57,6 +57,8 @@
   text-decoration: none;
   white-space: nowrap;
 }
+/* Layar TV hanya dibuka dari komputer klinik, jadi tidak memenuhi menu HP */
+.adm-nav .adm-nav__tv { display: none; }
 .adm-nav a.active { background: var(--primary-light); color: var(--primary); }
 .adm-side__foot { display: none; }
 .adm-logout {
@@ -113,6 +115,7 @@
   .adm-brand { padding: 0 8px; }
   .adm-nav { flex: none; flex-direction: column; }
   .adm-nav a { justify-content: flex-start; min-height: 44px; }
+  .adm-nav .adm-nav__tv { display: flex; }
   .adm-side__foot {
     display: grid;
     gap: 12px;

@@ -1,0 +1,41 @@
+/* ---------- Papan antrean di tiket pasien ---------- */
+.pt-line {
+  margin-bottom: 20px;
+  padding: 20px;
+  border: 1px solid var(--pt-line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.pt-line p { margin: 0; }
+.pt-line__poli { color: var(--pt-muted); font-size: 14px; font-weight: 700; }
+.pt-line__title { margin: 4px 0; color: var(--text-primary); font: 800 22px/1.25 var(--font-heading); text-wrap: balance; }
+.pt-line__sub { color: var(--pt-muted); line-height: 1.45; }
+
+.pt-line__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-line__list li {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 8px 4px;
+  border: 1px solid var(--pt-line);
+  border-radius: 10px;
+  background: var(--pt-bg);
+  color: var(--text-primary);
+}
+.pt-line__num { font: 700 16px/1 var(--font-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pt-line__tag { font-size: 12px; font-weight: 700; line-height: 1; }
+.pt-line__list li[data-status="dilewati"] { border-style: dashed; border-color: var(--border-strong); background: var(--surface); color: var(--pt-muted); }
+.pt-line__list li[data-status="dipanggil"] { border-color: var(--primary); background: var(--primary); color: var(--text-inverse); }
+.pt-line__list li[data-mine] { border: 2px solid var(--primary); background: var(--accent); color: var(--text-primary); }
+
+.pt-line .pt-line__note { margin-top: 12px; color: var(--pt-muted); font-size: 14px; line-height: 1.45; }
+.pt-line__note strong { color: var(--text-primary); }

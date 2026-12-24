@@ -1,0 +1,152 @@
+/* ---------- Layar TV ruang tunggu ----------
+   Semua ukuran memakai --u (= 1px pada layar 1280 x 720), jadi susunannya sama
+   persis di TV 720p, 1080p, maupun 4K. */
+.tv {
+  --u: min(0.078125vw, 0.138889vh);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--primary-light);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+.tv p, .tv h1, .tv ul { margin: 0; padding: 0; }
+
+.tv-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+  padding: calc(14 * var(--u)) calc(32 * var(--u));
+  background: var(--surface);
+}
+.tv-brand { display: flex; align-items: center; gap: calc(14 * var(--u)); font: 800 calc(32 * var(--u))/1 var(--font-heading); }
+.tv-brand span {
+  display: grid;
+  place-items: center;
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: var(--accent);
+  font-size: calc(26 * var(--u));
+}
+.tv-clock { display: grid; justify-items: end; }
+.tv-clock strong { font: 800 calc(38 * var(--u))/1.1 var(--font-heading); font-variant-numeric: tabular-nums; }
+.tv-clock span { font-size: calc(18 * var(--u)); }
+
+.tv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 520fr) minmax(0, 669fr);
+  gap: calc(24 * var(--u));
+  min-height: 0;
+  padding: calc(24 * var(--u)) calc(32 * var(--u));
+}
+.tv-now {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  padding: calc(24 * var(--u));
+  border-radius: calc(20 * var(--u));
+  background: var(--primary);
+  color: var(--text-inverse);
+  text-align: center;
+}
+.tv-now .tv-now__label { font: 700 calc(28 * var(--u))/1.2 var(--font-heading); }
+.tv-now .tv-now__number {
+  margin: calc(8 * var(--u)) 0 calc(20 * var(--u));
+  color: var(--accent);
+  font: 800 calc(150 * var(--u))/1.1 var(--font-heading);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.tv-now .tv-now__poli { font: 800 calc(40 * var(--u))/1.2 var(--font-heading); text-wrap: balance; }
+.tv-now .tv-now__room { margin-top: calc(10 * var(--u)); font-size: calc(30 * var(--u)); line-height: 1.3; }
+.tv-now.is-new { animation: tv-call 1s var(--ease-out) 4; }
+@keyframes tv-call {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent); }
+  35% { box-shadow: 0 0 0 calc(14 * var(--u)) var(--accent); }
+}
+
+.tv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(16 * var(--u));
+  min-height: 0;
+  list-style: none;
+}
+.tv-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  padding: calc(18 * var(--u)) calc(20 * var(--u));
+  border: calc(3 * var(--u)) solid transparent;
+  border-radius: calc(16 * var(--u));
+  background: var(--surface);
+}
+.tv-card.is-current { border-color: var(--accent); }
+.tv-card__head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(12 * var(--u)); font-size: calc(20 * var(--u)); }
+.tv-card__head strong { font: 800 calc(24 * var(--u))/1.2 var(--font-heading); }
+.tv-card__head span { flex: none; }
+.tv-card__number { align-self: center; font: 800 calc(76 * var(--u))/1 var(--font-heading); letter-spacing: -0.02em; white-space: nowrap; }
+.tv-card__next { font-size: calc(22 * var(--u)); }
+.tv-grid--dense { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tv-grid--dense .tv-card { padding: calc(12 * var(--u)) calc(14 * var(--u)); }
+.tv-grid--dense .tv-card__head { display: grid; gap: 0; font-size: calc(17 * var(--u)); }
+.tv-grid--dense .tv-card__head strong { font-size: calc(20 * var(--u)); }
+.tv-grid--dense .tv-card__number { font-size: calc(48 * var(--u)); }
+.tv-grid--dense .tv-card__next { font-size: calc(17 * var(--u)); }
+
+.tv-foot {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  min-width: 0;
+  padding: calc(12 * var(--u)) calc(32 * var(--u));
+  background: var(--surface);
+}
+.tv-foot__tag { flex: none; padding: calc(4 * var(--u)) calc(12 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--primary); color: var(--text-inverse); font-size: calc(18 * var(--u)); }
+.tv-ticker { flex: 1; min-width: 0; overflow: hidden; font-size: calc(22 * var(--u)); }
+.tv-ticker__track { display: flex; width: max-content; animation: tv-ticker 45s linear infinite; }
+.tv-ticker p { flex: none; white-space: nowrap; }
+.tv-ticker p span { margin-right: calc(72 * var(--u)); }
+@keyframes tv-ticker { to { transform: translateX(-50%); } }
+.tv-tools { display: flex; flex: none; gap: 8px; }
+.tv-tools button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: 700 14px/1 var(--font-body);
+  cursor: pointer;
+}
+.tv-tools button:hover { background: var(--primary-light); }
+.tv-tools button:focus-visible { outline: 3px solid var(--primary-hover); outline-offset: 2px; }
+
+/* Layar penuh (tombol atau F11): tinggal tampilan untuk pasien. */
+@media (display-mode: fullscreen) {
+  .tv { cursor: none; }
+  .tv-tools { display: none; }
+}
+
+/* Dibuka di HP atau TV tegak: disusun ke bawah. */
+@media (max-aspect-ratio: 1/1) {
+  .tv { --u: 0.17vw; height: auto; min-height: 100vh; overflow: visible; }
+  .tv-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-content: start; }
+  .tv-now { padding-block: calc(48 * var(--u)); }
+  .tv-card { min-height: calc(220 * var(--u)); }
+  .tv-card__number { font-size: calc(62 * var(--u)); }
+  .tv-foot { flex-wrap: wrap; }
+  .tv-tools { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-now.is-new { animation: none; box-shadow: 0 0 0 calc(8 * var(--u)) var(--accent); }
+  .tv-ticker__track { width: auto; animation: none; }
+  .tv-ticker p { white-space: normal; }
+  .tv-ticker p + p { display: none; }
+}

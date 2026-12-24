@@ -1,14 +1,15 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { API, api } from '../server/api.js';
 import { checkStaffLogin } from './staff.js';
 import { signInWithGoogle, signOutGoogle } from './firebase.js';
 import { getProfile, saveProfile } from './profiles.js';
 
-// Data pengguna yang sedang masuk, untuk tampilan. Disimpan di sessionStorage supaya
-// bertahan saat halaman dimuat ulang. Hak akses sebenarnya diperiksa server lewat
-// cookie sesi PHP; tanpa server, ini hanya sesi demo.
-const KEY = 'mediq.sesi';
+// Data pengguna yang sedang masuk, untuk tampilan. Disimpan di localStorage supaya
+// berlaku di semua tab. Pasien dan staf disimpan terpisah, jadi keduanya bisa dibuka
+// bersamaan di browser yang sama. Hak akses sebenarnya diperiksa server lewat cookie
+// sesi PHP; tanpa server, ini hanya sesi demo.
+const KEY = { pasien: 'mediq.sesi.pasien', staf: 'mediq.sesi.staf' };
 const AuthContext = createContext(null);
 
 // Peran: pasien | petugas | admin_klinik
@@ -32,18 +33,20 @@ const AREAS = {
 
 export const isStaff = (user) => Boolean(user && STAFF_ROLES.includes(user.role));
 
-function readSession() {
+function readSession(area) {
   try {
-    return JSON.parse(sessionStorage.getItem(KEY)) ?? null;
+    return JSON.parse(localStorage.getItem(KEY[area])) ?? null;
   } catch {
     return null;
   }
 }
 
-function saveSession(user) {
+const readSessions = () => ({ pasien: readSession('pasien'), staf: readSession('staf') });
+
+function saveSession(area, user) {
   try {
-    if (user) sessionStorage.setItem(KEY, JSON.stringify(user));
-    else sessionStorage.removeItem(KEY);
+    if (user) localStorage.setItem(KEY[area], JSON.stringify(user));
+    else localStorage.removeItem(KEY[area]);
   } catch {
     // Penyimpanan diblokir: sesi tetap jalan selama halaman terbuka.
   }
@@ -58,15 +61,30 @@ export function destinationFor(role, next) {
 }
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(readSession);
+  const [sessions, setSessions] = useState(readSessions);
+  const { pathname } = useLocation();
+  const area = pathname.startsWith('/admin') ? 'staf' : 'pasien';
+  // Landing page dipakai bersama: tampilkan sesi mana pun yang ada.
+  const user = sessions[area] ?? (pathname === '/' ? sessions.staf : null);
+
+  const setUser = useCallback((where, next) => {
+    saveSession(where, next);
+    setSessions((current) => ({ ...current, [where]: next }));
+  }, []);
+
+  // Masuk atau keluar di tab lain langsung berlaku di tab ini.
+  useEffect(() => {
+    const onStorage = (event) => {
+      if (event.key === null || Object.values(KEY).includes(event.key)) setSessions(readSessions());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const signIn = useCallback((found) => {
-    if (found) {
-      saveSession(found);
-      setUser(found);
-    }
+    if (found) setUser(isStaff(found) ? 'staf' : 'pasien', found);
     return found;
-  }, []);
+  }, [setUser]);
 
   // Pasien: login Google. Pengguna baru (belum ada profil NIK & No. HP)
   // diarahkan dulu ke /lengkapi-data.
@@ -88,10 +106,8 @@ export function AuthProvider({ children }) {
     if (!user) return;
     if (API) await api('/pasien/profil', data);
     else saveProfile(user.uid, { ...data, email: user.email, joinedAt: new Date().toISOString() });
-    const next = { ...user, name: data.name, needsProfile: false };
-    saveSession(next);
-    setUser(next);
-  }, [user]);
+    setUser('pasien', { ...user, name: data.name, needsProfile: false });
+  }, [user, setUser]);
   const loginStaff = useCallback(
     async (identity, password) => {
       const found = await checkStaffLogin(identity, password);
@@ -104,20 +120,15 @@ export function AuthProvider({ children }) {
 
   // Memperbarui data sesi (mis. nama setelah ubah profil).
   const updateUser = useCallback((patch) => {
-    setUser((current) => {
-      if (!current) return current;
-      const next = { ...current, ...patch };
-      saveSession(next);
-      return next;
-    });
-  }, []);
+    const current = readSession(area);
+    if (current) setUser(area, { ...current, ...patch });
+  }, [area, setUser]);
 
   const logout = useCallback(() => {
-    if (API) api('/keluar', { area: isStaff(readSession()) ? 'staf' : 'pasien' }).catch(() => {});
-    saveSession(null);
-    setUser(null);
-    signOutGoogle().catch(() => {});
-  }, []);
+    if (API) api('/keluar', { area }).catch(() => {});
+    setUser(area, null);
+    if (area === 'pasien') signOutGoogle().catch(() => {});
+  }, [area, setUser]);
 
   const value = useMemo(
     () => ({ user, loginGoogle, completeProfile, updateUser, loginStaff, logout }),

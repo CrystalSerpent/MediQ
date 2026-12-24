@@ -86,6 +86,7 @@ function buildPoliQueue(code, total, statusOf, startIndex) {
       name: NAMES[i % NAMES.length],
       nik: `3471${String(100000000000 + i * 7919).slice(0, 12)}`,
       source: n % 4 === 0 ? 'walk-in' : 'online',
+      checkedIn: n % 4 === 0, // walk-in sudah di klinik
       takenAt: `${hh}:${mm}`,
       status: statusOf(n),
       recalls: 0,

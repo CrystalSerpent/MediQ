@@ -4,6 +4,7 @@ import LandingPage from './pages/LandingPage.jsx';
 import PatientLoginPage from './pages/PatientLoginPage.jsx';
 import StaffLoginPage from './pages/StaffLoginPage.jsx';
 import CompleteProfilePage from './pages/CompleteProfilePage.jsx';
+import TvPage from './pages/TvPage.jsx';
 import PatientLayout from './patient/PatientLayout.jsx';
 import HomePage from './patient/HomePage.jsx';
 import BookingPage from './patient/BookingPage.jsx';
@@ -24,6 +25,7 @@ import { RequireRole } from './auth/AuthContext.jsx';
 //   /masuk           → login pasien dengan Google (Firebase)
 //   /lengkapi-data   → pasien baru melengkapi NIK & No. HP
 //   /pasien/*        → portal pasien: beranda, daftar antrean, tiket, jadwal & notifikasi, riwayat, profil
+//   /tv              → layar TV ruang tunggu (tanpa login, tanpa nama pasien)
 //   /admin/masuk     → login staf: email/username + kata sandi
 //   /admin/antrean   → manajemen antrean (petugas, admin klinik)
 //   /admin/jadwal    → jadwal dokter, kuota, riwayat perubahan (admin klinik)
@@ -59,6 +61,7 @@ export default function App() {
           <Route path="profil" element={<ProfilePage />} />
           <Route path="pengaturan" element={<SettingsPage />} />
         </Route>
+        <Route path="/tv" element={<TvPage />} />
         <Route path="/tiket" element={<Navigate to="/pasien" replace />} />
         <Route path="/admin/masuk" element={<StaffLoginPage />} />
         <Route

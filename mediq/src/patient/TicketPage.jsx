@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import Dialog from '../admin/Dialog.jsx';
-import { INITIAL_QUEUE } from '../admin/data.js';
 import { isActive, usePatient } from './PatientStore.jsx';
-import { availability, doctorOfPoli, fmtMedium, fmtSlot, poliOf, ticketId, todayISO } from './data.js';
+import QueueLine from './QueueLine.jsx';
+import { availability, doctorOfPoli, fmtMedium, fmtSlot, lineOf, poliOf, ticketId, todayISO } from './data.js';
 import { BookingChip, Icon, PageHead } from './ui.jsx';
+import VisitRecord from './VisitRecord.jsx';
 
 const AVG_MINUTES = 8;
 
@@ -24,10 +25,10 @@ function useQrSvg(text) {
 // Status langsung: hanya untuk antrean hari ini.
 function liveStatus(booking) {
   if (booking.date !== todayISO()) return null;
-  const calling = INITIAL_QUEUE.find((q) => q.poli === booking.poli && q.status === 'dipanggil');
-  const current = calling ? calling.number : 0;
+  const line = lineOf(booking) ?? [];
+  const current = line.find((q) => q.status === 'dipanggil')?.number ?? 0;
   const ahead = booking.status === 'dipanggil' ? 0
-    : INITIAL_QUEUE.filter((q) => q.poli === booking.poli && q.status === 'menunggu' && q.number < booking.number).length;
+    : line.filter((q) => q.status === 'menunggu' && q.number < booking.number).length;
   return { current, ahead, minutes: (ahead + 1) * AVG_MINUTES };
 }
 
@@ -51,14 +52,14 @@ export default function TicketPage() {
   const active = isActive(booking);
   const live = active ? liveStatus(booking) : null;
   // Nomor yang sudah dipanggil tidak bisa dibatalkan sendiri oleh pasien.
-  const cancellable = ['checkin', 'berubah'].includes(booking.status);
+  const cancellable = ['checkin', 'menunggu', 'berubah'].includes(booking.status);
 
   return (
     <>
       <PageHead
         crumbs={[{ label: 'Antrean', to: '/pasien/antrean/baru' }, { label: 'Tiket antrean' }]}
         title={fresh ? 'Pendaftaran berhasil' : `Tiket antrean ${booking.id}`}
-        intro={active ? 'Simpan tiket ini. Tunjukkan QR-nya saat check-in di klinik.' : 'Tiket ini sudah tidak aktif.'}
+        intro={active ? 'Simpan tiket ini, lalu tunjukkan saat check-in di klinik.' : booking.status === 'selesai' ? 'Kunjungan ini sudah selesai.' : 'Tiket ini sudah tidak aktif.'}
       />
       {fresh && <p className="visually-hidden" role="status">Pendaftaran berhasil. Nomor antreanmu {booking.id}.</p>}
 
@@ -92,25 +93,27 @@ export default function TicketPage() {
         <div className="pt-ticket-side">
           {active ? (
             <>
-              <div className="pt-callout">
+              <QueueLine booking={booking} poliName={poli.name} />
+
+              {booking.status === 'checkin' && <div className="pt-callout">
                 <span className="pt-callout__icon"><Icon name="info" /></span>
                 <div>
-                  <p className="pt-callout__title">Check-in dengan QR</p>
-                  <p>Tunjukkan QR ini di loket pendaftaran saat tiba. Antrean baru dipanggil setelah kamu check-in.</p>
+                  <p className="pt-callout__title">Check-in di loket</p>
+                  <p>Tunjukkan tiket ini di loket pendaftaran saat tiba, supaya petugas mencatat kamu sudah datang.</p>
                 </div>
-              </div>
+              </div>}
 
               <h2 className="pt-overline">Langkah berikutnya</h2>
               <ol className="pt-next">
                 <li><strong>Datang ke klinik</strong>Jam praktik {doctor.name}: {fmtSlot(slot)}.</li>
-                <li><strong>Check-in</strong>Scan QR di loket pendaftaran, atau sebutkan kode booking.</li>
+                <li><strong>Check-in</strong>Tunjukkan tiket atau sebutkan nomor antreanmu di loket pendaftaran.</li>
                 <li><strong>Tunggu giliran</strong>Pantau nomor yang sedang dipanggil di status antrean.</li>
               </ol>
             </>
+          ) : booking.status === 'selesai' ? (
+            <VisitRecord record={booking.record} />
           ) : (
-            <p className="pt-callout pt-callout--muted">
-              {booking.status === 'batal' ? 'Antrean ini sudah dibatalkan. Kalau ingin berobat, daftar antrean baru.' : 'Kunjungan ini sudah selesai.'}
-            </p>
+            <p className="pt-callout pt-callout--muted">Antrean ini sudah dibatalkan. Kalau ingin berobat, daftar antrean baru.</p>
           )}
 
           <div className="pt-actions pt-actions--start">
@@ -148,7 +151,7 @@ export default function TicketPage() {
             <div><dt>Poli</dt><dd>{poli.name} · {poli.room}</dd></div>
             <div><dt>Tanggal</dt><dd>{fmtMedium(booking.date)}</dd></div>
           </dl>
-          <p className="pt-note"><Icon name="info" size={18} />Sudah di klinik? Check-in dulu dengan QR supaya nomormu bisa dipanggil.</p>
+          {booking.status === 'checkin' && <p className="pt-note"><Icon name="info" size={18} />Sudah di klinik? Tunjukkan tiket di loket supaya petugas mencatat kamu sudah datang.</p>}
         </div>
       </Dialog>
 

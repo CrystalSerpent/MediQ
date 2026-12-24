@@ -109,8 +109,8 @@ Akun contoh, volume, alamat internet, dan langkah demo ada di [DOCKER.md](DOCKER
 
 ### Status prototipe
 
-- **Sudah berjalan:** daftar antrean online, tiket dan status antrean, pemanggilan per poli, pasien walk-in, jadwal dan kuota dokter, serta data klinik.
-- **Belum dibuat:** rekam medis, layar TV ruang tunggu, dan login Google sungguhan (masih akun demo).
+- **Sudah berjalan:** daftar antrean online, tiket dan status antrean, pemanggilan per poli, pasien walk-in, jadwal dan kuota dokter, rekam medis dan resep, layar TV ruang tunggu (`/tv`), serta data klinik.
+- **Belum dibuat:** login Google sungguhan (masih akun demo).
 
 ---
 

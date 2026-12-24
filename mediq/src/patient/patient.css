@@ -611,7 +611,6 @@
   .pt-card__title--plain { padding: 0 0 12px; }
   .pt-poli { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1110px; }
   .pt-form:has(.pt-poli) { max-width: 1110px; }
-  .pt-ticket-grid { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); align-items: start; gap: 24px; }
   .pt-ticket { padding: 28px 32px; }
   .pt-ticket__tear { margin: 20px -32px; }
   .pt-table thead { display: table-header-group; background: #F7FAFD; }
@@ -628,6 +627,11 @@
   .pt-settings__banner { padding: 28px; }
   .pt-settings__list { padding: 8px 28px; }
   .pt-settings__note { margin: 8px 28px 28px; }
+}
+
+/* Tiket + papan antrean berdampingan hanya bila kolom kanannya cukup lebar. */
+@media (min-width: 1160px) {
+  .pt-ticket-grid { grid-template-columns: minmax(0, 560px) minmax(320px, 1fr); align-items: start; gap: 24px; }
 }
 
 @media (min-width: 1280px) {

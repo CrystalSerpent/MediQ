@@ -67,7 +67,7 @@ function statusAdmin(string $status): string
     };
 }
 
-// Data publik (tanpa nama/NIK pasien) untuk landing page dan portal pasien.
+// Data publik (tanpa nama/NIK pasien) untuk landing page, portal pasien, dan layar TV.
 function bacaPublik(): array
 {
     $usage = [];
@@ -78,7 +78,8 @@ function bacaPublik(): array
 
     $queue = array_map(fn ($r) => [
         'poli' => $r['kode'], 'number' => (int) $r['no_antrean'], 'status' => statusAdmin($r['status']),
-    ], semua('SELECT p.kode, a.no_antrean, a.status
+        'calledAt' => $r['waktu_dipanggil'] ? waktuIso($r['waktu_dipanggil']) : null, 'recalls' => (int) $r['jumlah_panggil'],
+    ], semua('SELECT p.kode, a.no_antrean, a.status, a.waktu_dipanggil, a.jumlah_panggil
               FROM antrean a JOIN jadwal_praktik j USING (id_jadwal) JOIN dokter d USING (id_dokter) JOIN poli p USING (id_poli)
               WHERE a.tanggal = CURDATE() ORDER BY p.kode, a.no_antrean'));
 
@@ -90,9 +91,11 @@ function bacaAdmin(): array
     $queue = array_map(fn ($r) => [
         'id' => (string) $r['id_antrean'], 'poli' => $r['kode'], 'number' => (int) $r['no_antrean'],
         'name' => $r['nama'], 'nik' => $r['nik'],
-        'source' => $r['sumber'] === 'walk_in' ? 'walk-in' : 'online',
+        'source' => $r['sumber'] === 'walk_in' ? 'walk-in' : 'online', 'checkedIn' => $r['status'] === 'check_in',
         'takenAt' => $r['jam'], 'status' => statusAdmin($r['status']), 'recalls' => (int) $r['jumlah_panggil'],
-    ], semua("SELECT a.*, DATE_FORMAT(a.created_at, '%H:%i') AS jam, p.kode, s.nama, s.nik
+        'hasRecord' => (bool) $r['ada_rekam'],
+    ], semua("SELECT a.*, DATE_FORMAT(a.created_at, '%H:%i') AS jam, p.kode, s.nama, s.nik,
+                     EXISTS (SELECT 1 FROM rekam_medis r WHERE r.id_antrean = a.id_antrean) AS ada_rekam
               FROM antrean a JOIN pasien s USING (id_pasien) JOIN jadwal_praktik j USING (id_jadwal)
               JOIN dokter d USING (id_dokter) JOIN poli p USING (id_poli)
               WHERE a.tanggal = CURDATE() ORDER BY p.kode, a.no_antrean"));
@@ -127,6 +130,53 @@ function uraiRiwayat(array $r): array
     };
 }
 
+// Semua nomor di satu poli pada satu tanggal, untuk papan antrean di tiket pasien.
+// Hanya nomor dan statusnya: nama & NIK pasien lain tidak boleh ikut terkirim.
+function bacaBarisan(string $kode, string $tanggal): array
+{
+    return array_map(fn ($r) => [
+        'number' => (int) $r['no_antrean'], 'status' => statusAdmin($r['status']), 'checkedIn' => $r['status'] === 'check_in',
+    ], semua('SELECT a.no_antrean, a.status
+              FROM antrean a JOIN jadwal_praktik j USING (id_jadwal) JOIN dokter d USING (id_dokter) JOIN poli p USING (id_poli)
+              WHERE p.kode = ? AND a.tanggal = ? ORDER BY a.no_antrean', [$kode, $tanggal]));
+}
+
+// → [id_antrean => rekam medis + resepnya], kunjungan terbaru dulu.
+// $syarat selalu teks tetap dari pemanggil, bukan masukan pengguna.
+function daftarRekam(string $syarat, array $nilai): array
+{
+    $dari = "FROM rekam_medis r JOIN antrean a ON a.id_antrean = r.id_antrean JOIN pasien s ON s.id_pasien = r.id_pasien
+             JOIN dokter d ON d.id_dokter = r.id_dokter JOIN poli p ON p.id_poli = d.id_poli";
+    $obat = [];
+    foreach (semua("SELECT o.* $dari JOIN resep_obat o ON o.id_rekam = r.id_rekam WHERE $syarat ORDER BY o.id_resep", $nilai) as $o) {
+        $obat[$o['id_rekam']][] = ['name' => $o['nama_obat'], 'dose' => $o['dosis'], 'rule' => $o['aturan_pakai'], 'qty' => $o['jumlah'] ?? ''];
+    }
+    $hasil = [];
+    foreach (semua("SELECT r.*, a.tanggal, d.nama_dokter, p.nama_poli $dari WHERE $syarat ORDER BY a.tanggal DESC, r.id_rekam DESC", $nilai) as $r) {
+        $hasil[$r['id_antrean']] = [
+            'date' => $r['tanggal'], 'poli' => $r['nama_poli'], 'doctor' => $r['nama_dokter'],
+            'diagnosis' => $r['diagnosis'], 'notes' => $r['catatan'] ?? '', 'medicines' => $obat[$r['id_rekam']] ?? [],
+        ];
+    }
+    return $hasil;
+}
+
+// Formulir rekam medis staf. Diambil saat formulir dibuka, tidak ikut di bacaAdmin().
+function bacaRekam(int $idAntrean): array
+{
+    $a = satu('SELECT a.id_pasien, a.keluhan, d.nama_dokter
+               FROM antrean a JOIN jadwal_praktik j USING (id_jadwal) JOIN dokter d USING (id_dokter)
+               WHERE a.id_antrean = ? AND a.tanggal = CURDATE()', [$idAntrean])
+        ?? throw new Galat(404, 'ANTREAN_TIDAK_ADA', 'Antrean ini tidak ada di daftar hari ini.');
+    $semua = daftarRekam('r.id_pasien = ?', [$a['id_pasien']]);
+    $record = $semua[$idAntrean] ?? null;
+    unset($semua[$idAntrean]);
+    return [
+        'doctor' => $record['doctor'] ?? $a['nama_dokter'], 'complaint' => $a['keluhan'] ?? '',
+        'record' => $record, 'previous' => array_slice(array_values($semua), 0, 5),
+    ];
+}
+
 // Portal pasien: antrean & notifikasi milik akun ini dan anggota keluarganya.
 function bacaPasien(int $idUser): array
 {
@@ -153,11 +203,13 @@ function bacaPasien(int $idUser): array
         ];
     }
 
-    $bookings = array_map(function ($a) use ($perluTanggapan) {
+    $hariIni = hariIni();
+    $rekam = daftarRekam('s.id_user = ? OR s.id_penanggung = ?', [$idUser, $idUser]);
+    $bookings = array_map(function ($a) use ($perluTanggapan, $hariIni, $rekam) {
         $id = tiket($a['kode'], $a['no_antrean']);
         $notif = $perluTanggapan[$a['id_antrean']] ?? null;
         $status = match ($a['status']) {
-            'menunggu', 'check_in' => $notif ? 'berubah' : 'checkin',
+            'menunggu', 'check_in' => $notif ? 'berubah' : ($a['status'] === 'check_in' ? 'menunggu' : 'checkin'),
             'hangus' => 'batal',
             default => $a['status'],
         };
@@ -167,6 +219,8 @@ function bacaPasien(int $idUser): array
             'type' => $a['jenis_pasien'] === 'bpjs' ? 'BPJS' : 'Umum', 'complaint' => $a['keluhan'] ?? '',
             'code' => $a['kode_booking'], 'createdAt' => waktuIso($a['created_at']),
             'status' => $status, 'cancelReason' => $a['alasan_batal'], 'notification' => $notif,
+            'line' => $a['tanggal'] >= $hariIni && !in_array($status, ['selesai', 'batal'], true) ? bacaBarisan($a['kode'], $a['tanggal']) : null,
+            'record' => $status === 'selesai' ? ($rekam[$a['id_antrean']] ?? null) : null,
         ];
     }, semua('SELECT a.*, s.nama, p.kode
               FROM antrean a JOIN pasien s USING (id_pasien) JOIN jadwal_praktik j USING (id_jadwal)

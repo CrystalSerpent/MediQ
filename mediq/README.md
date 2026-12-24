@@ -25,6 +25,7 @@ npm run preview  # cek hasil build secara lokal
 | `/pasien/jadwal` | Notifikasi perubahan jadwal dokter (tetap datang / batalkan) + jadwal praktik hari ini |
 | `/pasien/riwayat` | Riwayat antrean: ringkasan, saringan, detail |
 | `/pasien/profil`, `/pasien/pengaturan` | Profil pasien; nonaktifkan / hapus akun |
+| `/tv` | Layar TV ruang tunggu: nomor yang dipanggil dan antrean tiap poli. Tanpa login, tanpa nama pasien |
 | `/admin/masuk` | Login staf klinik: email/username + kata sandi |
 | `/admin/antrean` | Manajemen antrean: panggil berikutnya, panggil ulang, lewati, selesai, panggil kembali, batalkan, daftarkan walk-in |
 | `/admin/jadwal` | Jadwal dokter: jadwal mingguan, kuota harian, riwayat perubahan (tab lewat `?tab=jadwal|kuota|riwayat`) |

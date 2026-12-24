@@ -50,7 +50,7 @@ export default function WalkinDialog({ open, onClose, defaultPoli, onAdded }) {
     const wa = form.wa.replace(/[\s-]+/g, '');
     if (name.length < 3) next.name = 'Isi nama lengkap pasien.';
     if (!/^(\d{16}|\d{6,10})$/.test(nik)) next.nik = 'Isi NIK 16 digit atau No. RM 6–10 digit.';
-    if (wa && !/^08\d{8,12}$/.test(wa)) next.wa = 'Nomor WhatsApp diawali 08, 10–14 digit.';
+    if (wa && !/^08\d{8,12}$/.test(wa)) next.wa = 'Nomor HP diawali 08, 10–14 digit.';
     if (!next.nik) {
       const active = state.queue.find((e) => e.nik === nik && ACTIVE.includes(e.status));
       if (active) next.nik = `Pasien ini sudah punya antrean aktif hari ini: ${ticket(active)}.`;
@@ -104,7 +104,7 @@ export default function WalkinDialog({ open, onClose, defaultPoli, onAdded }) {
       </div>
 
       <div className="field">
-        <label htmlFor="wi-wa">No. WhatsApp <span className="field__hint-sm">(opsional)</span></label>
+        <label htmlFor="wi-wa">Nomor HP <span className="field__hint-sm">(opsional)</span></label>
         <input id="wi-wa" type="tel" inputMode="tel" autoComplete="off" placeholder="08…" value={form.wa} onChange={set('wa')}
           aria-invalid={errors.wa ? true : undefined} aria-describedby="wi-wa-err" />
         {errors.wa && <p className="field__err" id="wi-wa-err">{errors.wa}</p>}
