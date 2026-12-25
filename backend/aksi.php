@@ -41,6 +41,19 @@ function buatAntrean(string $kode, string $tanggal, int $idPasien, string $sumbe
     return ['key' => $tanggal . '-' . tiket($kode, $no), 'id' => tiket($kode, $no)];
 }
 
+// Antrean yang sudah lewat hari (tanggal < CURDATE()) dirapikan agar tidak tetap aktif.
+function kedaluwarsaAntrean(): void
+{
+    transaksi(function (): void {
+        q("UPDATE antrean
+           SET status = 'hangus', alasan_batal = 'Tidak hadir sampai hari kunjungan berakhir'
+           WHERE tanggal < CURDATE() AND status IN ('menunggu', 'check_in', 'dilewati')");
+        q("UPDATE antrean
+           SET status = 'selesai', waktu_selesai = COALESCE(waktu_selesai, CONCAT(tanggal, ' 23:59:59'))
+           WHERE tanggal < CURDATE() AND status = 'dipanggil'");
+    });
+}
+
 /* ------------------------------------------------------------------ Admin */
 
 // → nomor tiket untuk ADD_WALKIN, selain itu null.
@@ -56,7 +69,8 @@ function aksiAdmin(array $isi, array $staf): ?string
     return transaksi(function () use ($jenis, $isi, $staf, $kode, $id): ?string {
         switch ($jenis) {
             case 'CALL_NEXT': panggilBerikutnya($kode); return null;
-            case 'RECALL': ubahDipanggil($kode, 'a.jumlah_panggil = a.jumlah_panggil + 1'); return null;
+            // waktu_dipanggil = panggilan terakhir, dipakai layar TV untuk tahu ada panggilan baru
+            case 'RECALL': ubahDipanggil($kode, 'a.jumlah_panggil = a.jumlah_panggil + 1, a.waktu_dipanggil = NOW()'); return null;
             case 'SKIP': ubahDipanggil($kode, "a.status = 'dilewati'"); return null;
             case 'FINISH': ubahDipanggil($kode, "a.status = 'selesai', a.waktu_selesai = NOW()"); return null;
             case 'CALL_BACK': panggilKembali($id); return null;
@@ -64,7 +78,9 @@ function aksiAdmin(array $isi, array $staf): ?string
                 wajibBerubah(q("UPDATE antrean SET status = 'batal', alasan_batal = 'Dibatalkan oleh petugas'
                                 WHERE id_antrean = ? AND tanggal = CURDATE() AND status IN ('menunggu', 'check_in')", [$id]));
                 return null;
+            case 'CHECK_IN': checkIn($id, $staf); return null;
             case 'ADD_WALKIN': return tambahWalkin($isi, $staf);
+            case 'SAVE_RECORD': simpanRekam($id, $isi, $staf); return null;
             case 'UPDATE_SCHEDULE': ubahJadwal($isi, $staf); return null;
             case 'UPDATE_QUOTA': ubahKuota($isi, $staf); return null;
             case 'ADD_DOCTOR': tambahDokter($isi, $staf); return null;
@@ -120,6 +136,13 @@ function ubahDipanggil(string $kode, string $set): void
                     SET $set WHERE d.id_poli = ? AND a.tanggal = CURDATE() AND a.status = 'dipanggil'", [idPoli($kode)]));
 }
 
+// Pasien sudah tiba di klinik. Urutan panggilan tidak berubah: tetap menurut nomor.
+function checkIn(int $id, array $staf): void
+{
+    wajibBerubah(q("UPDATE antrean SET status = 'check_in', waktu_checkin = NOW(), checkin_via = 'petugas', checkin_oleh = ?
+                    WHERE id_antrean = ? AND tanggal = CURDATE() AND status = 'menunggu'", [$staf['id'], $id]));
+}
+
 function tambahWalkin(array $isi, array $staf): string
 {
     $nama = teks($isi, 'name', 100, 3);
@@ -135,7 +158,32 @@ function tambahWalkin(array $isi, array $staf): string
         $id = nilai('SELECT id_pasien FROM pasien WHERE no_rm = ?', [$nik]);
         if (!$id) throw new Galat(404, 'PASIEN_TIDAK_ADA', 'No. RM ini belum terdaftar. Pakai NIK 16 digit.');
     }
-    return buatAntrean((string) ($isi['poli'] ?? ''), hariIni(), (int) $id, 'walk_in', $staf['id'])['id'];
+    $nomor = buatAntrean((string) ($isi['poli'] ?? ''), hariIni(), (int) $id, 'walk_in', $staf['id'])['id'];
+    checkIn((int) db()->lastInsertId(), $staf); // orangnya sudah di loket
+    return $nomor;
+}
+
+// Diisi staf dari catatan dokter. Dokternya diambil dari jadwal antrean, bukan dari browser.
+function simpanRekam(int $idAntrean, array $isi, array $staf): void
+{
+    $a = satu("SELECT a.id_pasien, j.id_dokter FROM antrean a JOIN jadwal_praktik j USING (id_jadwal)
+               WHERE a.id_antrean = ? AND a.tanggal = CURDATE() AND a.status IN ('dipanggil', 'selesai') FOR UPDATE", [$idAntrean])
+        ?? throw new Galat(409, 'STATUS_TIDAK_SESUAI', 'Rekam medis hanya bisa diisi setelah pasien dipanggil.');
+    $obat = $isi['medicines'] ?? [];
+    if (!is_array($obat) || count($obat) > 20) throw new Galat(422, 'DATA_TIDAK_VALID', 'Resep paling banyak 20 obat.');
+
+    q('INSERT INTO rekam_medis (id_antrean, id_pasien, id_dokter, diagnosis, catatan, dicatat_oleh) VALUES (?, ?, ?, ?, ?, ?) AS baru
+       ON DUPLICATE KEY UPDATE diagnosis = baru.diagnosis, catatan = baru.catatan, dicatat_oleh = baru.dicatat_oleh', [
+        $idAntrean, $a['id_pasien'], $a['id_dokter'], teks($isi, 'diagnosis', 500, 3), teks($isi, 'notes', 1000) ?: null, $staf['id'],
+    ]);
+    $idRekam = nilai('SELECT id_rekam FROM rekam_medis WHERE id_antrean = ?', [$idAntrean]);
+    q('DELETE FROM resep_obat WHERE id_rekam = ?', [$idRekam]);
+    foreach ($obat as $o) {
+        $o = is_array($o) ? $o : [];
+        q('INSERT INTO resep_obat (id_rekam, nama_obat, dosis, aturan_pakai, jumlah) VALUES (?, ?, ?, ?, ?)', [
+            $idRekam, teks($o, 'name', 100, 2), teks($o, 'dose', 50, 1), teks($o, 'rule', 100, 3), teks($o, 'qty', 30) ?: null,
+        ]);
+    }
 }
 
 function catat(int $idJadwal, array $staf, string $aksi, array $lama, array $baru, string $alasan): int
@@ -280,6 +328,42 @@ function ubahPoli(array $isi): void
         return;
     }
     q('UPDATE poli SET nama_poli = ?, ruang = ?, deskripsi = ? WHERE id_poli = ?', [teks($ubah, 'name', 50, 3), teks($ubah, 'room', 30, 1), teks($ubah, 'desc', 200) ?: null, $id]);
+}
+
+/* ----------------------------------------------------------- Akun pasien */
+
+function daftarPasien(string $cari): array
+{
+    $cari = trim($cari);
+    $sql = "SELECT u.id_user, u.nama, u.email, u.status_aktif, p.no_hp
+            FROM pengguna u
+            LEFT JOIN pasien p ON p.id_user = u.id_user
+            WHERE u.role = 'pasien' AND u.deleted_at IS NULL";
+    $nilai = [];
+    if ($cari !== '') {
+        $pola = '%' . $cari . '%';
+        $sql .= " AND (u.nama LIKE ? OR u.email LIKE ?)";
+        $nilai[] = $pola;
+        $nilai[] = $pola;
+    }
+    $sql .= " ORDER BY u.id_user DESC LIMIT 50";
+    return array_map(fn ($u) => [
+        'id' => (string) $u['id_user'],
+        'name' => $u['nama'],
+        'email' => $u['email'],
+        'phone' => $u['no_hp'] ?? '',
+        'active' => (bool) $u['status_aktif'],
+    ], semua($sql, $nilai));
+}
+
+function statusPasien(array $isi): void
+{
+    $id = (int) ($isi['id'] ?? 0);
+    if ($id <= 0) throw new Galat(422, 'ID_TIDAK_VALID', 'ID pasien tidak valid.');
+    $ada = nilai("SELECT 1 FROM pengguna WHERE id_user = ? AND role = 'pasien' AND deleted_at IS NULL", [$id]);
+    if (!$ada) throw new Galat(404, 'AKUN_TIDAK_ADA', 'Akun pasien tidak ditemukan.');
+    $aktif = empty($isi['active']) ? 0 : 1;
+    q("UPDATE pengguna SET status_aktif = ? WHERE id_user = ? AND role = 'pasien' AND deleted_at IS NULL", [$aktif, $id]);
 }
 
 /* ------------------------------------------------------------- Akun staf */

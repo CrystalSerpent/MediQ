@@ -11,9 +11,15 @@ trap 'rm -rf "$KUKI"' EXIT
 gagal=0
 
 cek() { # cek "nama" "pola yang harus ada" "isi"
-  if grep -qE -- "$2" <<<"$3"; then echo "  ok     $1"; else echo "  GAGAL  $1"; echo "         ${3:0:300}"; gagal=1; fi
+  if grep -qE -- "$2" <<<"${3:-}"; then
+    echo "  ok      $1"
+  else
+    echo "  GAGAL   $1"
+    echo "  ${3:0:300}"
+    gagal=1
+  fi
 }
-get() { curl -sS -m 15 -w ' HTTP%{http_code}' -b "$KUKI/$1" -c "$KUKI/$1" "$URL$2" 2>&1; }
+get() { curl -sS -m 30 -w ' HTTP%{http_code}' -b "$KUKI/$1" -c "$KUKI/$1" "$URL$2" 2>&1; }
 post() { curl -sS -m 15 -w ' HTTP%{http_code}' -b "$KUKI/$1" -c "$KUKI/$1" -H 'Content-Type: application/json' -d "$3" "$URL$2" 2>&1; }
 tunggu() { # tunggu "pola": sampai /api/data membalas sesuai pola
   for _ in $(seq 60); do grep -qE "$1" <<<"$(get umum /api/data)" && return 0; sleep 2; done
@@ -38,10 +44,26 @@ cek "kata sandi salah ditolak" 'HTTP403' "$(post umum /api/staf/masuk '{"identit
 cek "login petugas" '"role":"petugas".*HTTP200' "$(post siti /api/staf/masuk '{"identity":"siti","password":"petugas123"}')"
 cek "data antrean admin" '"queue":.*"history":.*HTTP200' "$(get siti /api/admin)"
 cek "petugas tidak bisa ubah kuota" 'HTTP403' "$(post siti /api/admin/aksi '{"type":"UPDATE_QUOTA","doctorId":"1","quota":40,"reason":"uji"}')"
+cek "check-in nomor yang tidak ada ditolak" 'STATUS_TIDAK_SESUAI' "$(post siti /api/admin/aksi '{"type":"CHECK_IN","id":"0"}')"
 cek "login admin klinik" 'admin_klinik.*HTTP200' "$(post rudi /api/staf/masuk '{"identity":"rudi","password":"admin123"}')"
 cek "daftar staf" 'siti@.*HTTP200' "$(get rudi /api/staf)"
 cek "login pasien" 'Rani Wulandari.*HTTP200' "$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')"
 cek "antrean & notifikasi pasien" '"bookings":\[\{.*"notifications":\[\{.*HTTP200' "$(get rani /api/pasien)"
+
+cek "pasien melihat nomor lain di polinya" '"line":\[\{"number":[0-9]+,"status":"[a-z]+","checkedIn":(true|false)\}' "$(get rani /api/pasien)"
+
+cek "rekam medis butuh login staf" 'BELUM_MASUK' "$(get rani '/api/admin/rekam?id=1')"
+cek "rekam medis antrean yang tidak ada ditolak" 'STATUS_TIDAK_SESUAI' "$(post siti /api/admin/aksi '{"type":"SAVE_RECORD","id":"0","diagnosis":"uji","medicines":[]}')"
+
+cek "daftar pasien butuh login" 'BELUM_MASUK' "$(get umum /api/admin/pasien)"
+cek "daftar pasien butuh admin klinik" 'AKSES_DITOLAK' "$(get siti /api/admin/pasien)"
+cek "ubah status pasien butuh admin klinik" 'AKSES_DITOLAK' "$(post siti /api/admin/pasien/status '{"id":"1","active":true}')"
+cek "daftar pasien admin" 'Rani Wulandari.*HTTP200' "$(get rudi '/api/admin/pasien?cari=Rani')"
+RANI_ID=$(get rudi '/api/admin/pasien?cari=Rani' | grep -oE '"id":"[0-9]+"' | head -n1 | grep -oE '[0-9]+')
+cek "admin nonaktifkan pasien" 'HTTP200' "$(post rudi /api/admin/pasien/status "{\"id\":\"$RANI_ID\",\"active\":false}")"
+cek "pasien nonaktif ditolak login" 'AKUN_NONAKTIF' "$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')"
+cek "admin aktifkan kembali pasien" 'HTTP200' "$(post rudi /api/admin/pasien/status "{\"id\":\"$RANI_ID\",\"active\":true}")"
+cek "pasien aktif bisa login lagi" 'Rani Wulandari.*HTTP200' "$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')"
 
 echo "3. Menulis ke database"
 hari_ini=$(get umum /api/data | grep -oE '"today":"[0-9-]+"' | grep -oE '[0-9-]{10}')
@@ -53,7 +75,7 @@ for n in $(seq 1 13); do
 done
 cek "pasien mendaftar ($kode)" 'HTTP200' "$balas"
 cek "daftar dua kali di hari sama ditolak" 'SUDAH_ADA_ANTREAN_AKTIF' "$(post rani /api/pasien/aksi "{\"type\":\"ADD_BOOKING\",\"poli\":\"A\",\"date\":\"$tgl\",\"patientId\":\"2\",\"patientType\":\"Umum\",\"complaint\":\"\"}")"
-cek "tanggal di luar batas ditolak" 'DI_LUAR_BATAS_TANGGAL' "$(post rani /api/pasien/aksi '{"type":"ADD_BOOKING","poli":"A","date":"2020-01-01","patientId":"2"}')"
+cek "tanggal di luar batas ditolak" 'DI_LUAR_BATAS_TANGGAL' "$(post rani /api/pasien/aksi "{\"type\":\"ADD_BOOKING\",\"poli\":\"A\",\"date\":\"2020-01-01\",\"patientId\":\"2\"}")"
 
 echo "4. Database dimatikan"
 docker compose stop db
