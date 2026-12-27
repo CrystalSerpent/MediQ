@@ -5,6 +5,7 @@ import { isActive, usePatient } from './PatientStore.jsx';
 import { API } from '../server/api.js';
 import { BOOKING_STATUS, doctorOfPoli, fmtMedium, fmtShort, poliOf } from './data.js';
 import { BookingChip, PageHead } from './ui.jsx';
+import VisitRecord from './VisitRecord.jsx';
 
 const FILTERS = [
   { key: 'semua', label: 'Semua', test: () => true },
@@ -32,7 +33,7 @@ export default function HistoryPage() {
   const action = (b) => {
     if (b.status === 'berubah') return <Link className="pt-row-btn" to={`/pasien/jadwal?notif=${b.notification}`}>Lihat jadwal</Link>;
     if (isActive(b)) return <Link className="pt-row-btn" to={`/pasien/antrean/${b.key}`}>Lihat tiket</Link>;
-    return <button className="pt-row-btn" type="button" onClick={() => setDetail(b)}>Detail</button>;
+    return <button className="pt-row-btn" type="button" onClick={() => setDetail(b)}>{b.record ? 'Hasil periksa' : 'Detail'}</button>;
   };
 
   return (
@@ -40,7 +41,7 @@ export default function HistoryPage() {
       <PageHead
         crumbs={[{ label: 'Riwayat' }, { label: 'Antrean saya' }]}
         title="Riwayat antrean"
-        intro="Pantau antrean aktif dan kunjungan sebelumnya."
+        intro="Pantau antrean aktif, lalu lihat diagnosis dan resep dari kunjungan sebelumnya."
         action={<Link className="btn btn--primary" to="/pasien/antrean/baru">Daftar antrean baru</Link>}
       />
 
@@ -99,21 +100,24 @@ export default function HistoryPage() {
         description={detail ? `${BOOKING_STATUS[detail.status].label} · ${fmtMedium(detail.date)}` : ''}
         footer={(
           <>
-            <button className="btn btn--outline btn--sm" type="button" onClick={() => setDetail(null)}>Tutup</button>
-            {detail && (
-              <button className="btn btn--primary btn--sm" type="button" onClick={() => navigate(`/pasien/antrean/${detail.key}`)}>Lihat tiket</button>
-            )}
+              <button className="btn btn--outline btn--sm" type="button" onClick={() => setDetail(null)}>Tutup</button>
+              {detail && (
+                <button className="btn btn--primary btn--sm" type="button" onClick={() => navigate(`/pasien/antrean/${detail.key}`)}>Lihat tiket</button>
+              )}
           </>
         )}
       >
         {detail && (
+          <>
+          {detail.status === 'selesai' && <VisitRecord record={detail.record} />}
           <dl className="pt-summary pt-summary--compact">
             <div><dt>Pasien</dt><dd>{detail.patientName} · {detail.type}</dd></div>
-            <div><dt>Poli</dt><dd>{poliOf(detail.poli).name} · {doctorOfPoli(detail.poli, detail.date).name}</dd></div>
+            <div><dt>Poli</dt><dd>{poliOf(detail.poli).name} · {detail.record?.doctor ?? doctorOfPoli(detail.poli, detail.date).name}</dd></div>
             <div><dt>Keluhan</dt><dd>{detail.complaint || 'Tidak diisi'}</dd></div>
             <div><dt>Kode booking</dt><dd>{detail.code}</dd></div>
             {detail.cancelReason && <div><dt>Keterangan</dt><dd>{detail.cancelReason}</dd></div>}
           </dl>
+          </>
         )}
       </Dialog>
     </>

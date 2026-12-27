@@ -39,6 +39,7 @@ export default function PatientLayout() {
             <Link className="pt-side__me-sm" to="/pasien/profil" aria-label={`Profil ${user.name}`}>
               <Avatar name={user.name} size="sm" />
             </Link>
+            <button className="pt-logout-bar" type="button" onClick={logout}>Keluar</button>
           </div>
           <Nav />
           <div className="pt-side__foot">

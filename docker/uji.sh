@@ -38,10 +38,16 @@ cek "kata sandi salah ditolak" 'HTTP403' "$(post umum /api/staf/masuk '{"identit
 cek "login petugas" '"role":"petugas".*HTTP200' "$(post siti /api/staf/masuk '{"identity":"siti","password":"petugas123"}')"
 cek "data antrean admin" '"queue":.*"history":.*HTTP200' "$(get siti /api/admin)"
 cek "petugas tidak bisa ubah kuota" 'HTTP403' "$(post siti /api/admin/aksi '{"type":"UPDATE_QUOTA","doctorId":"1","quota":40,"reason":"uji"}')"
+cek "check-in nomor yang tidak ada ditolak" 'STATUS_TIDAK_SESUAI' "$(post siti /api/admin/aksi '{"type":"CHECK_IN","id":"0"}')"
 cek "login admin klinik" 'admin_klinik.*HTTP200' "$(post rudi /api/staf/masuk '{"identity":"rudi","password":"admin123"}')"
 cek "daftar staf" 'siti@.*HTTP200' "$(get rudi /api/staf)"
 cek "login pasien" 'Rani Wulandari.*HTTP200' "$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')"
 cek "antrean & notifikasi pasien" '"bookings":\[\{.*"notifications":\[\{.*HTTP200' "$(get rani /api/pasien)"
+
+cek "pasien melihat nomor lain di polinya" '"line":\[\{"number":[0-9]+,"status":"[a-z]+","checkedIn":(true|false)\}' "$(get rani /api/pasien)"
+
+cek "rekam medis butuh login staf" 'BELUM_MASUK' "$(get rani '/api/admin/rekam?id=1')"
+cek "rekam medis antrean yang tidak ada ditolak" 'STATUS_TIDAK_SESUAI' "$(post siti /api/admin/aksi '{"type":"SAVE_RECORD","id":"0","diagnosis":"uji","medicines":[]}')"
 
 echo "3. Menulis ke database"
 hari_ini=$(get umum /api/data | grep -oE '"today":"[0-9-]+"' | grep -oE '[0-9-]{10}')

@@ -9,7 +9,7 @@ const legend = [
   ['dipanggil', 'Giliranmu sekarang, menuju ruang periksa.'],
   ['dilewati', 'Kamu belum hadir saat dipanggil. Nomormu masih bisa dipanggil ulang.'],
   ['selesai', 'Pemeriksaan sudah selesai.'],
-  ['batal', 'Antrian dibatalkan olehmu.'],
+  ['batal', 'Antrean dibatalkan olehmu atau petugas klinik.'],
 ];
 
 export default function QueueCheck() {
@@ -38,7 +38,7 @@ export default function QueueCheck() {
     <section className="section section--panel section--tint" id="cek-antrian" aria-labelledby="judul-cek">
       <div className="container check">
         <div className="check__form-col">
-          <h2 className="section__title" id="judul-cek">Cek status antrianmu</h2>
+          <h2 className="section__title" id="judul-cek">Cek status antreanmu</h2>
           <p className="section__intro">
             Masukkan nomor di tiketmu untuk melihat nomor yang sedang dipanggil dan berapa orang lagi sebelum giliranmu.
           </p>
@@ -51,7 +51,7 @@ export default function QueueCheck() {
               run(value);
             }}
           >
-            <label className="field__label" htmlFor="nomor-antrian">Nomor antrian</label>
+            <label className="field__label" htmlFor="nomor-antrian">Nomor antrean</label>
             <div className="check__row">
               <input
                 className="field__input"
@@ -73,7 +73,7 @@ export default function QueueCheck() {
               <button className="btn btn--primary" type="submit">Cek status</button>
             </div>
             <p className="field__hint" id="nomor-bantuan">
-              {examples.length > 0 ? 'Coba ' : 'Belum ada antrian hari ini.'}
+              {examples.length > 0 ? 'Coba ' : 'Belum ada antrean hari ini.'}
               {examples.map((example, index) => (
                 <span key={example}>
                   <button type="button" className="link-btn" onClick={() => run(example)}>{example}</button>
@@ -95,13 +95,13 @@ export default function QueueCheck() {
             </div>
             <dl className="status-card__rows">
               {result && <div><dt>Sedang dipanggil</dt><dd>{result.dipanggil}</dd></div>}
-              {waiting && <div><dt>Sisa antrian</dt><dd>{result.sisa}</dd></div>}
+              {waiting && <div><dt>Sisa antrean</dt><dd>{result.sisa}</dd></div>}
               {waiting && <div><dt>Estimasi</dt><dd>{result.estimasi}</dd></div>}
             </dl>
             <p className="status-card__advice">{result?.saran ?? 'Masukkan nomor di tiketmu untuk melihat statusnya.'}</p>
           </article>
 
-          <dl className="legend" aria-label="Arti status antrian">
+          <dl className="legend" aria-label="Arti status antrean">
             {legend.map(([status, meaning]) => (
               <div key={status}>
                 <dt><StatusChip status={status}>{STATUS_LABEL[status]}</StatusChip></dt>

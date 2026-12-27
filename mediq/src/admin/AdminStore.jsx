@@ -3,7 +3,7 @@ import {
   DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, fmtSlot, nowDate,
 } from './data.js';
 import { useAuth } from '../auth/AuthContext.jsx';
-import { API } from '../server/api.js';
+import { API, api } from '../server/api.js';
 import ServerErrorDialog from '../server/ServerErrorDialog.jsx';
 import { useServerState } from '../server/useServerState.js';
 
@@ -75,6 +75,16 @@ function reducer(state, action) {
     }
     case 'CANCEL':
       return { ...state, queue: queue.map((e) => (e.id === action.id && e.status === 'menunggu' ? { ...e, status: 'batal' } : e)) };
+    case 'CHECK_IN':
+      return { ...state, queue: queue.map((e) => (e.id === action.id && e.status === 'menunggu' ? { ...e, checkedIn: true } : e)) };
+    case 'SAVE_RECORD': {
+      const { id, diagnosis, notes, medicines } = action;
+      return {
+        ...state,
+        records: { ...state.records, [id]: { diagnosis, notes, medicines } },
+        queue: queue.map((e) => (e.id === id ? { ...e, hasRecord: true } : e)),
+      };
+    }
     case 'ADD_WALKIN': {
       const { poli, name, nik } = action;
       const number = Math.max(0, ...queue.filter((e) => e.poli === poli).map((e) => e.number)) + 1;
@@ -82,7 +92,7 @@ function reducer(state, action) {
       const takenAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       return {
         ...state,
-        queue: [...queue, { id: `${poli}-${number}`, poli, number, name, nik, source: 'walk-in', takenAt, status: 'menunggu', recalls: 0 }],
+        queue: [...queue, { id: `${poli}-${number}`, poli, number, name, nik, source: 'walk-in', checkedIn: true, takenAt, status: 'menunggu', recalls: 0 }],
       };
     }
     case 'UPDATE_SCHEDULE': {
@@ -194,11 +204,14 @@ function buildValue(state, dispatch) {
   };
 }
 
+// Isi formulir rekam medis: { doctor, complaint, record, previous }.
+const loadRecord = (id) => api(`/admin/rekam?id=${encodeURIComponent(id)}`);
+
 // dispatch(aksi) → Promise: hasilnya kosong (null) bila aksi ditolak.
 function ServerAdminProvider({ children }) {
   const { logout } = useAuth();
   const { state, send, error, clearError } = useServerState('/admin', '/admin/aksi', logout);
-  const value = useMemo(() => state && buildValue(state, send), [state, send]);
+  const value = useMemo(() => state && { ...buildValue(state, send), loadRecord }, [state, send]);
   if (!value) return <p className="adm-empty" role="status">Memuat data…</p>;
   return (
     <AdminContext.Provider value={value}>
@@ -210,10 +223,21 @@ function ServerAdminProvider({ children }) {
 
 function DemoAdminProvider({ by = STAFF_NAME, children }) {
   const [state, rawDispatch] = useReducer(reducer, undefined, initialState);
-  const value = useMemo(() => buildValue(state, async (action) => {
-    rawDispatch({ ...action, by });
-    return {};
-  }), [state, by]);
+  const value = useMemo(() => {
+    const base = buildValue(state, async (action) => {
+      rawDispatch({ ...action, by });
+      return {};
+    });
+    return {
+      ...base,
+      loadRecord: async (id) => ({
+        doctor: base.doctorOfPoli(state.queue.find((e) => e.id === id).poli)?.name ?? '',
+        complaint: '',
+        record: state.records?.[id] ?? null,
+        previous: [],
+      }),
+    };
+  }, [state, by]);
   return <AdminContext.Provider value={value}>{children}</AdminContext.Provider>;
 }
 

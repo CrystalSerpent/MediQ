@@ -17,7 +17,7 @@ const downListeners = new Set();
 export const onDown = (fn) => { downListeners.add(fn); return () => downListeners.delete(fn); };
 
 // api('/data') → GET; api('/admin/aksi', {...}) → POST JSON.
-export async function api(path, body) {
+export async function api(path, body, retried = false) {
   let res;
   let data = null;
   try {
@@ -34,6 +34,12 @@ export async function api(path, body) {
     throw error;
   }
   if (res.ok) return data;
+  // Login di tab lain mengganti cookie sesi. Permintaan yang sedang berjalan bisa
+  // masih membawa cookie lama, jadi dicoba sekali lagi sebelum dianggap keluar.
+  if (res.status === 401 && !retried) {
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    return api(path, body, true);
+  }
   const error = new ApiError(data?.kode ?? 'GALAT_SERVER', data?.pesan ?? 'Terjadi kesalahan di server.', res.status);
   if (isDown(error)) downListeners.forEach((fn) => fn(error));
   throw error;

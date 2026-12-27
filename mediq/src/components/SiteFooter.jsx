@@ -9,7 +9,7 @@ export default function SiteFooter() {
       <div className="container site-footer__inner">
         <div className="site-footer__brand">
           <Brand />
-          <p>Sistem antrian klinik berbasis web.</p>
+          <p>Sistem antrean klinik berbasis web.</p>
         </div>
         <nav className="site-footer__nav" aria-label="Menu bawah">
           <ul>

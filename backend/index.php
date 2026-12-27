@@ -15,6 +15,7 @@ const AKUN_DEMO = [
     'demo-rani' => ['Rani Wulandari', 'rani.wulandari@contoh.id'],
     'demo-baru' => ['Bima Saputra', 'bima.saputra@contoh.id'],
 ];
+const LAMA_SESI = 12 * 3600; // detik sejak login; bawaan PHP hanya 24 menit
 const MENGUBAH_SESI = ['POST /api/keluar', 'POST /api/staf/masuk', 'POST /api/pasien/masuk', 'POST /api/pasien/nonaktif', 'POST /api/pasien/hapus'];
 
 // Peran & status akun dibaca ulang dari database di setiap permintaan, jadi akun
@@ -74,6 +75,9 @@ function jalankan(string $rute, array $isi): mixed
         case 'GET /api/admin':
             staf();
             return bacaAdmin();
+        case 'GET /api/admin/rekam':
+            staf();
+            return bacaRekam((int) ($_GET['id'] ?? 0));
         case 'POST /api/admin/aksi':
             $tiket = aksiAdmin($isi, staf());
             return [...bacaAdmin(), 'ticket' => $tiket];
@@ -124,6 +128,7 @@ try {
         if (!is_array($isi)) throw new Galat(400, 'JSON_RUSAK', 'Data tidak terbaca.');
     }
     if ($rute !== 'GET /api/data') {
+        ini_set('session.gc_maxlifetime', (string) LAMA_SESI);
         session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
         // Selain login/keluar, sesi hanya dibaca supaya permintaan tidak saling menunggu.
         session_start(in_array($rute, MENGUBAH_SESI, true) ? [] : ['read_and_close' => true]);

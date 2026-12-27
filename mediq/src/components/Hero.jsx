@@ -5,8 +5,8 @@ import './Hero.css';
 // Fakta produk (bukan klaim jumlah pasien/tahun): semuanya sesuai README.
 const facts = [
   { value: '4 langkah', label: 'Ambil nomor dari HP' },
-  { value: '5 status', label: 'Antrian bisa dipantau' },
-  { value: '1 antrian', label: 'Online & walk-in jadi satu' },
+  { value: '5 status', label: 'Antrean bisa dipantau' },
+  { value: '1 antrean', label: 'Online & walk-in jadi satu' },
 ];
 
 // Hero selebar layar: teks di kiri, dokter & pasien (foto tanpa latar)
@@ -18,12 +18,12 @@ export default function Hero() {
         <div className="hero__content">
           <h1 className="hero__title" id="judul-hero">Datang Saat<br />Giliranmu.</h1>
           <p className="hero__lead">
-            Ambil nomor antrian dari mana saja, pantau nomor yang sedang dipanggil, lalu datang ke klinik tepat waktu.
+            Ambil nomor antrean dari mana saja, pantau nomor yang sedang dipanggil, lalu datang ke klinik tepat waktu.
           </p>
 
           <div className="hero__ctas">
-            <Link className="btn btn--primary" to="/pasien/antrean/baru">Ambil Nomor Antrian</Link>
-            <a className="btn btn--outline" href="#cek-antrian">Cek Status Antrian</a>
+            <Link className="btn btn--primary" to="/pasien/antrean/baru">Ambil Nomor Antrean</Link>
+            <a className="btn btn--outline" href="#cek-antrian">Cek Status Antrean</a>
           </div>
 
           <dl className="hero__facts">

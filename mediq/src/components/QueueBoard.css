@@ -1,0 +1,74 @@
+/* ---------- Papan antrean (versi web dari layar TV) ---------- */
+.board {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--primary);
+  color: var(--text-inverse);
+  font-variant-numeric: tabular-nums;
+  --board-line: rgba(255, 255, 255, 0.18);
+  --board-soft: #C9DCEB;
+}
+.board p, .board h3 { margin: 0; }
+.board ::selection { background: var(--accent); color: var(--primary); }
+.board__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--board-line);
+  color: var(--board-soft);
+}
+.board__bar strong { color: var(--text-inverse); font: 800 22px/1.2 var(--font-heading); }
+
+/* Garis antar poli dari border kanan & bawah; tepi luarnya terpotong oleh .board */
+.board__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin: 0 -1px -1px 0;
+  padding: 0;
+  list-style: none;
+}
+.board__poli {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 28px;
+  min-width: 0;
+  padding: 24px;
+  border-right: 1px solid var(--board-line);
+  border-bottom: 1px solid var(--board-line);
+}
+.board__head h3 { font: 800 20px/1.3 var(--font-heading); }
+.board__head p { margin-top: 2px; color: var(--board-soft); font-size: 15px; line-height: 1.4; }
+.board__label { color: var(--board-soft); font-size: 15px; }
+.board .board__number {
+  width: fit-content;
+  margin-top: 4px;
+  color: var(--accent);
+  font: 800 clamp(52px, 4.6vw, 68px)/1.15 var(--font-heading);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.board__number.is-new { animation: board-call 900ms var(--ease-out) 3; }
+@keyframes board-call {
+  0%, 100% { background: transparent; box-shadow: 0 0 0 transparent, 0 0 0 transparent; color: var(--accent); }
+  30% { background: var(--accent); box-shadow: 8px 0 0 var(--accent), -8px 0 0 var(--accent); color: var(--primary); }
+}
+.board__next { display: grid; gap: 4px; align-content: start; color: var(--board-soft); font-size: 15px; line-height: 1.5; }
+.board__next .board__rest { color: var(--text-inverse); font-size: 17px; font-weight: 700; }
+
+/* HP: satu poli satu baris, nomor di kanan, supaya semua poli terlihat tanpa menggulir jauh */
+@media (max-width: 599px) {
+  .board__bar { padding: 14px 16px; font-size: 15px; }
+  .board__grid { grid-template-columns: minmax(0, 1fr); }
+  .board__poli { grid-template: "head call" auto "next next" auto / minmax(0, 1fr) auto; gap: 12px 16px; padding: 18px 16px; }
+  .board__head { grid-area: head; }
+  .board__call { grid-area: call; text-align: right; }
+  .board__next { grid-area: next; }
+  .board__label { font-size: 14px; }
+  .board .board__number { margin-left: auto; font-size: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__number.is-new { animation: none; }
+}
