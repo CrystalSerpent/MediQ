@@ -45,7 +45,7 @@ export default function PatientLoginPage() {
     return (
       <LoginShell variant="pasien">
         <h1>Masuk sebagai pasien</h1>
-        <SignedInNotice wrongArea={user.role !== 'pasien'} />
+        <SignedInNotice />
       </LoginShell>
     );
   }
@@ -71,12 +71,12 @@ export default function PatientLoginPage() {
       </button>
 
       <p className="login__fine">
-        Dengan masuk, kamu menyetujui Syarat dan Ketentuan serta Kebijakan Privasi MediQ.
+        Dengan masuk, kamu setuju datamu dipakai klinik untuk pendaftaran antrean dan rekam medis.
       </p>
 
       <div className="login__links">
         <p className="login__note">
-          Mau lihat jadwal dulu? <Link to="/#poli-dokter">Poli & dokter hari ini</Link>
+          Mau cek antrean saja? <Link to="/#papan-antrean">Lihat tanpa login</Link>
         </p>
         <p className="login__note">
           Petugas klinik? <Link to="/admin/masuk">Masuk sebagai staf</Link>

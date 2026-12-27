@@ -6,22 +6,22 @@ export const faq = [
   },
   {
     q: 'Aku datang langsung tanpa daftar online. Bisa?',
-    a: 'Bisa. Petugas akan mendaftarkanmu ke antrian yang sama dengan pasien yang daftar online.',
+    a: 'Bisa. Petugas akan mendaftarkanmu ke antrean yang sama dengan pasien yang daftar online.',
   },
   {
     q: 'Kenapa pendaftaranku ditolak?',
-    a: 'Ada tiga kemungkinan: kuota poli sudah habis, dokter sedang libur, atau kamu sudah punya antrian aktif di hari yang sama.',
+    a: 'Ada tiga kemungkinan: kuota poli sudah habis, dokter sedang libur, atau kamu sudah punya antrean aktif di hari yang sama.',
   },
   {
-    q: 'Bisakah aku membatalkan antrian?',
-    a: <>Bisa. Setelah dibatalkan, status antrianmu menjadi <strong>Batal</strong> dan kuotanya kembali tersedia untuk pasien lain.</>,
+    q: 'Bisakah aku membatalkan antrean?',
+    a: <>Bisa, selama nomormu belum dipanggil. Setelah dibatalkan, status antreanmu menjadi <strong>Batal</strong> dan kuotanya kembali tersedia untuk pasien lain.</>,
   },
   {
     q: 'Apakah ada notifikasi WhatsApp?',
-    a: <>Belum. Notifikasi saat giliranmu hampir tiba sedang direncanakan. Untuk sekarang, pantau lewat <a href="#cek-antrian">Cek status antrian</a>.</>,
+    a: <>Belum ada. Pantau giliranmu lewat tiket di akunmu atau <a href="#cek-antrian">Cek status antrean</a>. Perubahan jadwal dokter diberitahukan di akun MediQ-mu.</>,
   },
   {
     q: 'Siapa yang bisa melihat rekam medisku?',
-    a: 'Hanya kamu dan dokter yang memeriksamu, setelah masuk ke akun. Riwayat resep dan diagnosis tidak ditampilkan ke pihak lain.',
+    a: 'Kamu, setelah masuk ke akun, dan staf klinik yang mencatatnya dari dokter. Pasien lain tidak bisa melihatnya.',
   },
 ];

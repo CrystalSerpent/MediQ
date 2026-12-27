@@ -13,11 +13,11 @@ function BackIcon() {
 const COPY = {
   pasien: {
     title: 'Ambil nomor antrean dari rumah, datang saat giliran hampir tiba.',
-    lead: 'Masuk dengan akun Google, lalu pilih poli dan dokter tanpa antre di loket.',
+    lead: 'Masuk dengan akun Google, lalu pilih tanggal dan poli dari mana saja.',
   },
   daftar: {
     title: 'Ambil nomor antrean dari rumah, datang saat giliran hampir tiba.',
-    lead: 'Lengkapi data sekali, lalu pilih poli dan dokter tanpa antre di loket.',
+    lead: 'Lengkapi data sekali, lalu pilih tanggal dan poli dari mana saja.',
   },
   staf: {
     title: 'Kelola antrean klinik dari satu layar.',

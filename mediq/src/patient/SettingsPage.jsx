@@ -56,7 +56,7 @@ export default function SettingsPage() {
             <span className="pt-settings__icon" data-tone="danger"><Icon name="trash" size={22} /></span>
             <div>
               <h2>Hapus akun</h2>
-              <p>Akun dihapus permanen. Data rekam medis tetap disimpan klinik sesuai kebijakan penyimpanan.</p>
+              <p>Akun dihapus permanen. Rekam medis tetap disimpan klinik.</p>
             </div>
             <button className="btn btn--sm pt-btn-danger-outline" type="button" onClick={() => setDialog('hapus')}>Hapus akun</button>
           </li>
@@ -85,7 +85,7 @@ export default function SettingsPage() {
         open={dialog === 'hapus'}
         onClose={close}
         title="Hapus akun secara permanen?"
-        description="Tindakan ini tidak bisa dibatalkan. Profil dan riwayat antrean di akunmu akan dihapus; rekam medis tetap disimpan klinik sesuai kebijakan privasi."
+        description="Tindakan ini tidak bisa dibatalkan. Kamu tidak bisa lagi membuka profil, tiket, dan riwayat di akun ini. Rekam medis tetap disimpan klinik."
         footer={(
           <>
             <button className="btn btn--outline btn--sm" type="button" onClick={close}>Batal</button>

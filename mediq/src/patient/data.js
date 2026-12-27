@@ -79,6 +79,7 @@ export const DAY_LABEL = Object.fromEntries(DAYS.map((d) => [d.key, d.label]));
 // Status antrean pasien.
 export const BOOKING_STATUS = {
   checkin: { label: 'Menunggu check-in', chip: { status: 'menunggu' }, active: true },
+  menunggu: { label: 'Sudah check-in', chip: { status: 'menunggu' }, active: true },
   berubah: { label: 'Jadwal berubah', chip: { tone: 'warn' }, active: true },
   dipanggil: { label: 'Dipanggil', chip: { status: 'dipanggil' }, active: true },
   dilewati: { label: 'Dilewati', chip: { status: 'dilewati' }, active: true },
@@ -90,6 +91,18 @@ export const pad = (n) => String(n).padStart(3, '0');
 // `id` = nomor antrean yang dilihat pasien (bisa sama di hari berbeda); `key` unik untuk alamat halaman.
 export const ticketId = (code, number) => `${code}-${pad(number)}`;
 export const bookingCode = (iso, number) => `MQ-${iso.replace(/-/g, '')}-${String(number).padStart(4, '0')}`;
+
+// Semua nomor di poli & tanggal antrean ini: [{ number, status, checkedIn }], urut nomor.
+// Dari server ikut di `booking.line` (null bila tidak perlu ditampilkan).
+export function lineOf(booking) {
+  if (booking.line !== undefined) return booking.line;
+  const { poli, date, number } = booking;
+  const others = date === todayISO()
+    ? INITIAL_QUEUE.filter((q) => q.poli === poli && q.number !== number)
+    : Array.from({ length: usedOn(poli, date) }, (_, i) => ({ number: i + 1, status: 'menunggu', checkedIn: false }))
+      .filter((q) => q.number !== number);
+  return [...others, { number, status: 'menunggu', checkedIn: false }].sort((a, b) => a.number - b.number);
+}
 
 // Hari praktik terdekat (mulai `fromIso`) untuk poli tertentu.
 export function nextOpenDay(code, fromIso, step = 1) {
@@ -138,7 +151,19 @@ export function seedFor(user) {
   const bookings = [
     mk('A', 14, activeDay, { status: 'checkin', complaint: 'Demam sejak 2 hari' }),
     mk('C', 5, changedDay, { status: 'berubah', patientId: 'nadia', patientName: 'Nadia Wulandari', type: 'BPJS', complaint: 'Kontrol rutin', notification: 'n1' }),
-    mk('A', 9, nextOpenDay('A', addDays(today, -7), -1), { status: 'selesai', complaint: 'Batuk dan pilek' }),
+    mk('A', 9, nextOpenDay('A', addDays(today, -7), -1), {
+      status: 'selesai',
+      complaint: 'Batuk dan pilek',
+      record: {
+        doctor: 'dr. Rina Pratama',
+        diagnosis: 'Infeksi saluran napas atas ringan',
+        notes: 'Istirahat cukup dan banyak minum. Kembali bila demam lebih dari 3 hari.',
+        medicines: [
+          { name: 'Paracetamol', dose: '500 mg', rule: '3x sehari sesudah makan', qty: '10 tablet' },
+          { name: 'Ambroxol', dose: '30 mg', rule: '2x sehari sesudah makan', qty: '10 tablet' },
+        ],
+      },
+    }),
     mk('B', 6, nextOpenDay('B', addDays(today, -14), -1), { status: 'batal', complaint: 'Sakit gigi', cancelReason: 'Dibatalkan oleh pasien' }),
     mk('C', 3, nextOpenDay('C', addDays(today, -22), -1), { status: 'selesai', patientId: 'nadia', patientName: 'Nadia Wulandari', type: 'BPJS', complaint: 'Imunisasi' }),
   ];

@@ -37,6 +37,15 @@ function ClinicIcon() {
   );
 }
 
+function TvIcon() {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <rect x="2.5" y="3.5" width="15" height="10" rx="2" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M7 17h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 // Kerangka halaman admin: sidebar (desktop) / bilah atas (HP) + isi halaman.
 export default function AdminLayout() {
   const { user, logout } = useAuth();
@@ -60,6 +69,7 @@ export default function AdminLayout() {
                 <NavLink to="/admin/klinik"><ClinicIcon />Data Klinik</NavLink>
               </>
             )}
+            <Link className="adm-nav__tv" to="/tv" target="_blank" aria-label="Layar TV, buka di tab baru"><TvIcon />Layar TV</Link>
           </nav>
           <div className="adm-side__foot">
             <p className="adm-user">

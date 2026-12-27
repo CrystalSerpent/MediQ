@@ -86,7 +86,7 @@ export default function CompleteProfilePage() {
         <div className="lf lf--check">
           <label className="lf__check">
             <input ref={refs.agree} type="checkbox" checked={form.agree} onChange={set('agree')} {...aria('agree')} />
-            <span>Saya setuju dengan Syarat dan Ketentuan serta Kebijakan Privasi MediQ.</span>
+            <span>Saya setuju data ini dipakai klinik untuk pendaftaran antrean dan rekam medis.</span>
           </label>
           {err('agree')}
         </div>

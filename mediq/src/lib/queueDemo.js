@@ -25,7 +25,7 @@ export function exampleNumbers() {
 function detail(entry, poli) {
   switch (entry.status) {
     case 'batal':
-      return { saran: 'Antrian ini sudah dibatalkan. Ambil nomor baru kalau masih ingin berobat hari ini.' };
+      return { saran: 'Antrean ini sudah dibatalkan. Ambil nomor baru kalau masih ingin berobat hari ini.' };
     case 'dilewati':
       return { saran: 'Kamu belum hadir saat dipanggil. Lapor ke petugas, nomormu masih bisa dipanggil ulang.' };
     case 'selesai':
@@ -50,14 +50,14 @@ function detail(entry, poli) {
 // Mengembalikan { error } atau { nomor, status, dipanggil, sisa?, estimasi?, saran }.
 export function checkQueue(raw) {
   const value = raw.trim().toUpperCase().replace(/\s+/g, '');
-  if (!value) return { error: 'Masukkan nomor antrian, misalnya A-015.' };
+  if (!value) return { error: 'Masukkan nomor antrean, misalnya A-015.' };
 
   const match = value.match(/^([A-Z])-?(\d{1,3})$/);
   if (!match) return { error: 'Format nomor: huruf poli lalu angka, misalnya A-015.' };
 
   const entry = INITIAL_QUEUE.find((q) => q.poli === match[1] && q.number === parseInt(match[2], 10));
   if (!entry) {
-    return { error: `Nomor ${label({ poli: match[1], number: parseInt(match[2], 10) })} tidak ada di antrian hari ini. Periksa lagi tiketmu.` };
+    return { error: `Nomor ${label({ poli: match[1], number: parseInt(match[2], 10) })} tidak ada di antrean hari ini. Periksa lagi tiketmu.` };
   }
   const poli = POLI.find((p) => p.code === entry.poli);
   const calling = INITIAL_QUEUE.find((q) => q.poli === entry.poli && q.status === 'dipanggil');

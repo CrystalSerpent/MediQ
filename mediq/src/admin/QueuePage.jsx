@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import StatusChip from '../components/StatusChip.jsx';
 import Dialog from './Dialog.jsx';
+import RecordDialog from './RecordDialog.jsx';
 import WalkinDialog from './WalkinDialog.jsx';
 import { fmtSlot, ticket, todayKey, useAdmin } from './AdminStore.jsx';
 import { STATUS_LABEL } from '../lib/queueDemo.js';
@@ -21,6 +22,7 @@ export default function QueuePage() {
   const [filter, setFilter] = useState('semua');
   const [walkinOpen, setWalkinOpen] = useState(false);
   const [cancelId, setCancelId] = useState(null);
+  const [recordId, setRecordId] = useState(null);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -43,6 +45,8 @@ export default function QueuePage() {
   const tabs = state.poli.filter((p) => p.active || state.queue.some((e) => e.poli === p.code));
   const shown = filter === 'semua' ? entries : entries.filter((e) => e.status === filter);
   const cancelTarget = entries.find((e) => e.id === cancelId);
+  const recordTarget = entries.find((e) => e.id === recordId);
+  const recordLabel = (e) => (e.hasRecord ? 'Ubah rekam medis' : 'Isi rekam medis');
 
   const act = async (type, text, extra = {}) => {
     if (await dispatch({ type, poli, ...extra })) setMessage(text);
@@ -145,6 +149,9 @@ export default function QueuePage() {
                 >
                   Selesai
                 </button>
+                {current && (
+                  <button type="button" className="btn btn--outline" onClick={() => setRecordId(current.id)}>{recordLabel(current)}</button>
+                )}
                 {current && next && (
                   <p className="q-now__hint">Tandai <strong>Selesai</strong> atau <strong>Lewati</strong> dulu untuk memanggil <span className="q-nowrap">{ticket(next)}</span>.</p>
                 )}
@@ -202,7 +209,12 @@ export default function QueuePage() {
                         <td>{e.name}</td>
                         <td className="muted">{e.source === 'walk-in' ? 'Walk-in' : 'Online'}</td>
                         <td className="muted">{e.takenAt.replace(':', '.')}</td>
-                        <td><StatusChip status={e.status}>{STATUS_LABEL[e.status]}</StatusChip></td>
+                        <td>
+                          <StatusChip status={e.status}>{STATUS_LABEL[e.status]}</StatusChip>
+                          {e.status === 'menunggu' && (
+                            <span className="q-checkin">{e.checkedIn ? 'Sudah check-in' : 'Belum check-in'}</span>
+                          )}
+                        </td>
                         <td className="actions">
                           {e.status === 'dilewati' && (
                             <button
@@ -213,6 +225,26 @@ export default function QueuePage() {
                               onClick={() => act('CALL_BACK', `${ticket(e)} dipanggil kembali.`, { id: e.id })}
                             >
                               Panggil kembali
+                            </button>
+                          )}
+                          {e.status === 'selesai' && (
+                            <button
+                              type="button"
+                              className="btn btn--quiet"
+                              aria-label={`${recordLabel(e)} ${ticket(e)}`}
+                              onClick={() => setRecordId(e.id)}
+                            >
+                              {recordLabel(e)}
+                            </button>
+                          )}
+                          {e.status === 'menunggu' && !e.checkedIn && (
+                            <button
+                              type="button"
+                              className="btn btn--quiet"
+                              aria-label={`Check-in ${ticket(e)}`}
+                              onClick={() => act('CHECK_IN', `${ticket(e)} sudah check-in.`, { id: e.id })}
+                            >
+                              Check-in
                             </button>
                           )}
                           {e.status === 'menunggu' && (
@@ -242,6 +274,18 @@ export default function QueuePage() {
           setMessage(`${label} untuk ${name} ditambahkan ke antrean.`);
         }}
       />
+
+      {recordTarget && (
+        <RecordDialog
+          key={recordTarget.id}
+          entry={recordTarget}
+          onClose={() => setRecordId(null)}
+          onSaved={() => {
+            setRecordId(null);
+            setMessage(`Rekam medis ${ticket(recordTarget)} disimpan.`);
+          }}
+        />
+      )}
 
       <Dialog
         open={Boolean(cancelTarget)}
