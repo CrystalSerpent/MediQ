@@ -1,14 +1,14 @@
 // Login pasien dengan Google lewat Firebase Authentication.
 //
 // Cara mengaktifkan (sekali saja, oleh pemilik project Firebase kelompok):
-//   1. Firebase console → Authentication → Sign-in method → aktifkan Google.
-//   2. Project settings → Your apps → Web app → salin konfigurasi.
-//   3. Buat file mediq/.env.local (jangan di-commit) berisi:
-//        VITE_FIREBASE_API_KEY=...
-//        VITE_FIREBASE_AUTH_DOMAIN=...
-//        VITE_FIREBASE_PROJECT_ID=...
-//        VITE_FIREBASE_APP_ID=...
-//   4. Tambahkan domain situs (mis. localhost) di Authentication → Settings → Authorized domains.
+// 1. Firebase console -> Authentication -> Sign-in method -> aktifkan Google.
+// 2. Project settings -> Your apps -> Web app -> salin konfigurasi.
+// 3. Buat file mediq/.env.local (jangan di-commit) berisi:
+//    VITE_FIREBASE_API_KEY=...
+//    VITE_FIREBASE_AUTH_DOMAIN=...
+//    VITE_FIREBASE_PROJECT_ID=...
+//    VITE_FIREBASE_APP_ID=...
+// 4. Tambahkan domain situs (mis. localhost) di Authentication -> Settings -> Authorized domains.
 //
 // Selama konfigurasi belum ada, aplikasi berjalan dalam MODE DEMO: tombol
 // "Masuk dengan Google" langsung memakai akun contoh, tanpa ke Google.
@@ -55,18 +55,25 @@ async function getFirebaseAuth() {
   return authPromise;
 }
 
-// Mengembalikan { uid, name, email, photo } atau melempar error yang sudah diterjemahkan.
+// Mengembalikan { uid, name, email, photo, idToken } atau melempar error yang sudah diterjemahkan.
 export async function signInWithGoogle(demoKind = 'existing') {
   if (!firebaseReady) {
-    await new Promise((resolve) => { setTimeout(resolve, 500); });
-    return { ...DEMO_GOOGLE_USERS[demoKind] };
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return { ...DEMO_GOOGLE_USERS[demoKind], idToken: null };
   }
   const { auth, authModule } = await getFirebaseAuth();
   const provider = new authModule.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
   try {
     const { user } = await authModule.signInWithPopup(auth, provider);
-    return { uid: user.uid, name: user.displayName || user.email, email: user.email, photo: user.photoURL };
+    const idToken = await user.getIdToken();
+    return {
+      uid: user.uid,
+      name: user.displayName || user.email,
+      email: user.email,
+      photo: user.photoURL,
+      idToken,
+    };
   } catch (error) {
     throw new Error(translateError(error?.code));
   }
