@@ -86,11 +86,16 @@ export function AuthProvider({ children }) {
     return found;
   }, [setUser]);
 
-  // Pasien: login Google. Pengguna baru (belum ada profil NIK & No. HP)
+// Pasien: login Google. Pengguna baru (belum ada profil NIK & No. HP)
   // diarahkan dulu ke /lengkapi-data.
   const loginGoogle = useCallback(async (demoKind) => {
     const google = await signInWithGoogle(demoKind);
-    const profile = API ? (await api('/pasien/masuk', { uid: google.uid })).profile : getProfile(google.uid);
+    const payload = google.idToken
+      ? { idToken: google.idToken, email: google.email, name: google.name }
+      : { uid: google.uid };
+    const profile = API
+      ? (await api('/pasien/masuk', payload)).profile
+      : getProfile(google.uid);
     return signIn({
       role: 'pasien',
       title: 'Pasien',
