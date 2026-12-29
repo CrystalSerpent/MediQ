@@ -406,6 +406,13 @@ function aksiPasien(array $isi, int $idUser): ?array
 }
 
 // Pertama kali: lengkapi data (NIK wajib unik). Berikutnya: hanya nama & nomor HP.
+// budi.santoso@gmail.com → bu****@gmail.com
+function samarkanEmail(string $email): string
+{
+    [$nama, $domain] = explode('@', $email, 2) + [1 => ''];
+    return mb_substr($nama, 0, mb_strlen($nama) > 3 ? 2 : 1) . '****@' . $domain;
+}
+
 function simpanProfil(array $isi, int $idUser): void
 {
     $nama = teks($isi, 'name', 100, 3);
@@ -427,6 +434,11 @@ function simpanProfil(array $isi, int $idUser): void
             // Pernah berobat tanpa akun: hubungkan bila nomor HP-nya cocok.
             q('UPDATE pasien SET id_user = ?, nama = ? WHERE id_pasien = ?', [$idUser, $nama, $ada['id_pasien']]);
         } else {
+            // Lupa memakai akun Google yang mana: beri petunjuk, hanya bila nomor HP-nya juga cocok.
+            $email = $ada['no_hp'] === $hp ? nilai('SELECT email FROM pengguna WHERE id_user = ?', [$ada['id_user']]) : null;
+            if ($email) {
+                throw new Galat(409, 'NIK_TERPAKAI', 'NIK ini sudah terdaftar dengan akun ' . samarkanEmail($email) . '. Keluar, lalu masuk dengan akun itu.');
+            }
             throw new Galat(409, 'NIK_TERPAKAI', 'NIK ini sudah terdaftar. Masuk dengan akun sebelumnya, atau minta bantuan petugas klinik dengan membawa KTP.');
         }
     });

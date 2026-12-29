@@ -9,8 +9,8 @@ require __DIR__ . '/db.php';
 require __DIR__ . '/data.php';
 require __DIR__ . '/aksi.php';
 
-// Login Google sungguhan butuh verifikasi token Firebase di server. Selama belum
-// ada, hanya akun demo ini yang diterima.
+// Akun contoh, bisa masuk tanpa Google. Tetap ada setelah login Google aktif,
+// sebagai cadangan saat demo.
 const AKUN_DEMO = [
     'demo-rani' => ['Rani Wulandari', 'rani.wulandari@contoh.id'],
     'demo-baru' => ['Bima Saputra', 'bima.saputra@contoh.id'],
@@ -48,75 +48,66 @@ function masukStaf(array $isi): array
     return ['name' => $u['nama'], 'username' => $u['username'], 'role' => $u['role'], 'title' => $u['role'] === 'petugas' ? 'Petugas pendaftaran' : 'Admin klinik'];
 }
 
-function verifikasiFirebaseIdToken(string $idToken, array $isi): array
+// Token login Google diperiksa ke Firebase. → [uid, email, nama], semuanya dari
+// jawaban Google; uid, email, dan nama yang dikirim browser tidak dipakai.
+function verifikasiFirebaseIdToken(string $idToken): array
 {
-    $apiKey = trim((string) (getenv('FIREBASE_WEB_API_KEY') ?: getenv('VITE_FIREBASE_API_KEY') ?: ''));
-    if ($apiKey === '') {
-        throw new Galat(503, 'FIREBASE_BELUM_DIKONFIGURASI', 'Verifikasi Firebase belum dikonfigurasi di server.');
+    $kunci = trim((string) getenv('FIREBASE_WEB_API_KEY'));
+    $project = trim((string) getenv('FIREBASE_PROJECT_ID'));
+    if ($kunci === '' || $project === '') {
+        throw new Galat(503, 'FIREBASE_BELUM_DIKONFIGURASI', 'Login Google belum diaktifkan di server. Pakai akun contoh dulu.');
     }
+    $gagal = new Galat(502, 'FIREBASE_GAGAL_DIHUBUNGI', 'Login Google sedang tidak bisa diperiksa. Coba lagi, atau pakai akun contoh.');
 
-    $url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' . rawurlencode($apiKey);
-    $payload = json_encode(['idToken' => $idToken]);
-    $ctx = stream_context_create([
-        'http' => [
-            'method' => 'POST',
-            'header' => "Content-Type: application/json\r\n",
-            'content' => $payload,
-            'timeout' => 10,
-            'ignore_errors' => true,
-        ],
-    ]);
+    // 5 detik: harus lebih singkat dari batas tunggu browser (10 detik, lihat api.js).
+    $jawaban = @file_get_contents('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' . rawurlencode($kunci), false, stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/json\r\n",
+        'content' => json_encode(['idToken' => $idToken]),
+        'timeout' => 5,
+        'ignore_errors' => true,
+    ]]));
+    $data = $jawaban === false ? null : json_decode($jawaban, true);
+    if (!is_array($data)) throw $gagal;
 
-    $raw = @file_get_contents($url, false, $ctx);
-    if ($raw === false) {
-        throw new Galat(502, 'FIREBASE_GAGAL_DIHUBUNGI', 'Gagal menghubungi layanan verifikasi Firebase.');
-    }
-
-    $data = json_decode($raw, true);
-    $user = $data['users'][0] ?? null;
-    if (!is_array($user) || empty($user['localId'])) {
-        throw new Galat(401, 'TOKEN_TIDAK_VALID', 'Token login Google tidak valid atau sudah kedaluwarsa.');
-    }
-
-    $expectedProjectId = trim((string) (getenv('FIREBASE_PROJECT_ID') ?: ''));
-    $parts = explode('.', $idToken);
-    if ($expectedProjectId !== '' && count($parts) === 3) {
-        $claims = json_decode(base64_decode(strtr($parts[1], '-_', '+/'), true) ?: '', true);
-        if (($claims['aud'] ?? '') !== $expectedProjectId) {
-            throw new Galat(401, 'PROJECT_TIDAK_COCOK', 'Token login tidak sesuai dengan project Firebase.');
+    $akun = $data['users'][0] ?? null;
+    if (!$akun) {
+        $alasan = (string) ($data['error']['message'] ?? '');
+        if (preg_match('/^(INVALID_ID_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED)/', $alasan)) {
+            throw new Galat(401, 'TOKEN_TIDAK_VALID', 'Login Google tidak valid atau sudah kedaluwarsa. Coba masuk lagi.');
         }
+        error_log("Firebase menolak permintaan: $alasan"); // mis. kunci API salah
+        throw $gagal;
     }
-
-    $uid = (string) $user['localId'];
-    $email = trim((string) ($user['email'] ?? $isi['email'] ?? ''));
-    $nama = trim((string) ($user['displayName'] ?? $isi['name'] ?? $email ?: $uid));
-    if ($email === '') {
-        throw new Galat(400, 'EMAIL_WAJIB', 'Akun Google tidak memiliki email yang valid.');
+    $klaim = json_decode((string) base64_decode(strtr(explode('.', $idToken)[1] ?? '', '-_', '+/')), true);
+    if (($klaim['aud'] ?? '') !== $project) {
+        throw new Galat(401, 'PROJECT_TIDAK_COCOK', 'Login Google ini bukan untuk MediQ.');
     }
-
-    return [$uid, $email, $nama];
+    $email = (string) ($akun['email'] ?? '');
+    if ($email === '' || empty($akun['emailVerified'])) {
+        throw new Galat(403, 'EMAIL_WAJIB', 'Akun Google ini tidak punya email yang terverifikasi.');
+    }
+    return [(string) $akun['localId'], $email, mb_substr((string) ($akun['displayName'] ?? $email), 0, 100)];
 }
 
+// { idToken } = login Google sungguhan; { uid } hanya untuk akun demo.
 function masukPasien(array $isi): array
 {
-    $idToken = trim((string) ($isi['idToken'] ?? ''));
-    $uid = (string) ($isi['uid'] ?? '');
-
-    if ($idToken !== '') {
-        [$uid, $email, $nama] = verifikasiFirebaseIdToken($idToken, $isi);
+    $token = is_string($isi['idToken'] ?? null) ? $isi['idToken'] : '';
+    if ($token !== '') {
+        [$uid, $email, $nama] = verifikasiFirebaseIdToken($token);
     } else {
-        [$nama, $email] = AKUN_DEMO[$uid] ?? throw new Galat(403, 'LOGIN_BELUM_DIDUKUNG', 'Prototipe ini baru menerima akun demo.');
+        $uid = (string) ($isi['uid'] ?? '');
+        [$nama, $email] = AKUN_DEMO[$uid] ?? throw new Galat(403, 'LOGIN_BELUM_DIDUKUNG', 'Akun contoh ini tidak dikenal.');
     }
-
     $u = satu('SELECT * FROM pengguna WHERE firebase_uid = ?', [$uid]);
-    if ($u && !$u['status_aktif']) {
-        throw new Galat(403, 'AKUN_NONAKTIF', 'Akunmu sedang dinonaktifkan. Hubungi klinik untuk mengaktifkannya kembali.');
-    }
+    if ($u && !$u['status_aktif']) throw new Galat(403, 'AKUN_NONAKTIF', 'Akunmu sedang dinonaktifkan. Hubungi klinik untuk mengaktifkannya kembali.');
     if (!$u) {
-        q(
-            "INSERT INTO pengguna (email, nama, firebase_uid, role) VALUES (?, ?, ?, 'pasien')",
-            [$email, $nama, $uid]
-        );
+        // Email tidak boleh kembar: bisa sudah dipakai akun staf.
+        if (nilai('SELECT 1 FROM pengguna WHERE email = ?', [$email])) {
+            throw new Galat(409, 'EMAIL_TERPAKAI', 'Email ini sudah dipakai akun lain di MediQ. Masuk dengan akun Google lain, atau hubungi klinik.');
+        }
+        q("INSERT INTO pengguna (email, nama, firebase_uid, role) VALUES (?, ?, ?, 'pasien')", [$email, $nama, $uid]);
     }
     $id = $u ? (int) $u['id_user'] : (int) db()->lastInsertId();
     session_regenerate_id(true);

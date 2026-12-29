@@ -6,7 +6,14 @@ name: mediq
 services:
   # 1. Web server: Apache + PHP (website + API)
   web:
-    build: .
+    build:
+      context: .
+      # Login Google (opsional), lihat DOCKER.md. Ikut dibangun ke dalam website.
+      args:
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
     container_name: mediq-web
     ports:
       - "8080:80"
@@ -16,6 +23,9 @@ services:
       DB_USER: mediq
       DB_PASSWORD: ${DB_PASSWORD:-mediq_lokal}
       MEDIQ_TANGGAL: ${MEDIQ_TANGGAL:-}
+      # Untuk memeriksa login Google di server; nilainya sama dengan args di atas.
+      FIREBASE_WEB_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+      FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
     # Saat kontainer db mati, pencarian namanya cepat gagal dan galat langsung tampil.
     dns_opt: ["timeout:1", "attempts:1"]
     volumes:

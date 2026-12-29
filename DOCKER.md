@@ -29,7 +29,7 @@ Akun contoh:
 
 - Petugas: `siti` / `petugas123`
 - Admin klinik: `rudi` / `admin123`
-- Pasien: tombol "Masuk dengan Google" (akun demo)
+- Pasien: "Akun contoh" di halaman login pasien (Rani = pasien lama, Bima = pengguna baru)
 - phpMyAdmin: `mediq` / `mediq_lokal`
 
 ## Alamat internet (tunnel)
@@ -47,6 +47,28 @@ docker compose logs tunnel
 - Siapa pun yang tahu alamatnya bisa membuka website dan masuk dengan akun contoh. phpMyAdmin tidak ikut dibuka.
 
 Matikan setelah demo: `docker compose stop tunnel`
+
+## Login Google sungguhan (opsional)
+
+Tanpa langkah ini, tombol "Masuk dengan Google" memakai akun contoh.
+
+1. Di Firebase console, buat project. Buka **Authentication → Sign-in method**, lalu aktifkan **Google** saja.
+2. Buka **Project settings → Your apps → Web app**, lalu salin konfigurasinya ke `.env` di folder proyek
+   (contoh isinya ada di `.env.example`, jangan di-commit):
+
+   ```
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=...
+   VITE_FIREBASE_PROJECT_ID=...
+   VITE_FIREBASE_APP_ID=...
+   ```
+
+3. Jalankan `docker compose up -d --build`. Wajib dibangun ulang, karena konfigurasinya ikut masuk ke website.
+4. Kalau memakai tunnel, daftarkan alamatnya (tanpa `https://`) di **Authentication → Settings → Authorized domains**.
+   Alamat tunnel berganti, jadi harus didaftarkan lagi setiap berganti. `localhost` biasanya sudah terdaftar.
+
+Akun contoh tetap ada di halaman login sebagai cadangan. Login Google butuh internet di laptop ini.
+Kalau gagal terus, lihat `docker compose logs web`: baris "Firebase menolak permintaan" berisi alasannya.
 
 ## Volume
 

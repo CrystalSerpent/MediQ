@@ -3,7 +3,8 @@
 // Cara mengaktifkan (sekali saja, oleh pemilik project Firebase kelompok):
 // 1. Firebase console -> Authentication -> Sign-in method -> aktifkan Google.
 // 2. Project settings -> Your apps -> Web app -> salin konfigurasi.
-// 3. Buat file mediq/.env.local (jangan di-commit) berisi:
+// 3. Isi di `.env` folder proyek (Docker, lihat DOCKER.md) atau mediq/.env.local (npm run dev).
+//    Keduanya jangan di-commit:
 //    VITE_FIREBASE_API_KEY=...
 //    VITE_FIREBASE_AUTH_DOMAIN=...
 //    VITE_FIREBASE_PROJECT_ID=...
@@ -12,6 +13,7 @@
 //
 // Selama konfigurasi belum ada, aplikasi berjalan dalam MODE DEMO: tombol
 // "Masuk dengan Google" langsung memakai akun contoh, tanpa ke Google.
+// Akun contoh tetap bisa dipilih di halaman login setelah Firebase aktif.
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -56,10 +58,11 @@ async function getFirebaseAuth() {
 }
 
 // Mengembalikan { uid, name, email, photo, idToken } atau melempar error yang sudah diterjemahkan.
-export async function signInWithGoogle(demoKind = 'existing') {
-  if (!firebaseReady) {
+// demoKind ('existing' | 'newcomer') = pakai akun contoh, tanpa ke Google.
+export async function signInWithGoogle(demoKind) {
+  if (demoKind || !firebaseReady) {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    return { ...DEMO_GOOGLE_USERS[demoKind], idToken: null };
+    return { ...DEMO_GOOGLE_USERS[demoKind ?? 'existing'], idToken: null };
   }
   const { auth, authModule } = await getFirebaseAuth();
   const provider = new authModule.GoogleAuthProvider();

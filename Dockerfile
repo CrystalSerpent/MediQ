@@ -9,6 +9,8 @@ RUN npm ci
 COPY mediq/ ./
 # VITE_API=1: semua data diambil dari API, bukan data contoh di browser.
 ENV VITE_API=1
+# Konfigurasi Firebase dari docker-compose.yml. Kosong = tombol Google memakai akun contoh.
+ARG VITE_FIREBASE_API_KEY VITE_FIREBASE_AUTH_DOMAIN VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID
 RUN npm run build
 
 # Tahap 2: web server.

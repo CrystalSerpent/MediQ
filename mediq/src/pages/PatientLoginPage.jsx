@@ -65,7 +65,7 @@ export default function PatientLoginPage() {
       )}
       {error && <p className="login-alert" role="alert">{error}</p>}
 
-      <button className="login-google" type="button" onClick={() => signIn('existing')} disabled={busy} aria-busy={busy}>
+      <button className="login-google" type="button" onClick={() => signIn()} disabled={busy} aria-busy={busy}>
         <GoogleIcon />
         {busy ? 'Menghubungkan ke Google…' : 'Masuk dengan Google'}
       </button>
@@ -83,19 +83,28 @@ export default function PatientLoginPage() {
         </p>
       </div>
 
-      {!firebaseReady && (
-        <details className="login-demo">
-          <summary>Mode demo</summary>
-          <p>
-            Firebase belum dikonfigurasi, jadi tombol Google memakai akun contoh <strong>Rani Wulandari</strong>.
-            Untuk mencoba alur pengguna baru:
-          </p>
-          <button className="login-demo__btn" type="button" onClick={() => signIn('newcomer')} disabled={busy}>
-            Masuk sebagai pengguna baru
-            <span>Bima Saputra</span>
-          </button>
-        </details>
-      )}
+      <details className="login-demo">
+        <summary>Akun contoh</summary>
+        <p>
+          {firebaseReady
+            ? 'Untuk mencoba tanpa akun Google:'
+            : 'Login Google belum diaktifkan, jadi tombol di atas juga memakai akun contoh Rani Wulandari.'}
+        </p>
+        <ul>
+          <li>
+            <button className="login-demo__btn" type="button" onClick={() => signIn('existing')} disabled={busy}>
+              Masuk sebagai pasien lama
+              <span>Rani Wulandari</span>
+            </button>
+          </li>
+          <li>
+            <button className="login-demo__btn" type="button" onClick={() => signIn('newcomer')} disabled={busy}>
+              Masuk sebagai pengguna baru
+              <span>Bima Saputra</span>
+            </button>
+          </li>
+        </ul>
+      </details>
     </LoginShell>
   );
 }

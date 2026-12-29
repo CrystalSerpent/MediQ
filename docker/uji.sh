@@ -35,6 +35,16 @@ cek "empat poli punya dokter tujuh hari" '^28$' "$jaga"
 cek "phpMyAdmin" 'phpMyAdmin' "$(curl -sS -m 30 -L http://localhost:8081/ 2>&1)"
 cek "API admin butuh login" 'HTTP401' "$(get umum /api/admin)"
 cek "kata sandi salah ditolak" 'HTTP403' "$(post umum /api/staf/masuk '{"identity":"siti","password":"salah"}')"
+cek "login pasien dengan uid sembarang ditolak" 'LOGIN_BELUM_DIDUKUNG' "$(post umum /api/pasien/masuk '{"uid":"uid-orang-lain"}')"
+cek "token Google palsu ditolak" '(FIREBASE_BELUM_DIKONFIGURASI|FIREBASE_GAGAL_DIHUBUNGI|TOKEN_TIDAK_VALID)' "$(post umum /api/pasien/masuk '{"idToken":"a.b.c","uid":"demo-rani"}')"
+# Bima mencoba NIK milik Rani. Dilewati bila Bima sudah punya data, supaya datanya tidak berubah.
+if grep -q '"profile":null' <<<"$(post bima /api/pasien/masuk '{"uid":"demo-baru"}')"; then
+  profil=$(post rani /api/pasien/masuk '{"uid":"demo-rani"}')
+  nik=$(grep -oE '"nik":"[0-9]+' <<<"$profil" | grep -oE '[0-9]+'); hp=$(grep -oE '"phone":"[0-9]+' <<<"$profil" | grep -oE '[0-9]+')
+  cek "NIK terpakai, HP cocok: email disamarkan" 'NIK_TERPAKAI.*ra\*\*\*\*@' "$(post bima /api/pasien/profil "{\"name\":\"Bima Saputra\",\"nik\":\"$nik\",\"phone\":\"$hp\"}")"
+  balas=$(post bima /api/pasien/profil "{\"name\":\"Bima Saputra\",\"nik\":\"$nik\",\"phone\":\"081100001111\"}")
+  cek "NIK terpakai, HP beda: tanpa petunjuk" 'NIK_TERPAKAI.*KTP' "$balas"
+fi
 cek "login petugas" '"role":"petugas".*HTTP200' "$(post siti /api/staf/masuk '{"identity":"siti","password":"petugas123"}')"
 cek "data antrean admin" '"queue":(\[\]|.*"code":"MQ-).*"history":.*HTTP200' "$(get siti /api/admin)"
 cek "petugas tidak bisa ubah kuota" 'HTTP403' "$(post siti /api/admin/aksi '{"type":"UPDATE_QUOTA","doctorId":"1","quota":40,"reason":"uji"}')"

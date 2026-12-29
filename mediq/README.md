@@ -99,7 +99,7 @@ Pada `hero-dokter-pasien.webp`, emblem institusi di jas dokter sudah dihapus (re
   Catatan di bawah tentang data contoh hanya berlaku untuk mode kedua. Cara menjalankan Docker: `DOCKER.md`.
 - **Login pasien = Google lewat Firebase.** Selama `mediq/.env.local` belum berisi konfigurasi Firebase,
   aplikasi berjalan dalam *mode demo*: tombol Google langsung memakai akun contoh **Rani Wulandari**,
-  dan di kotak "Mode demo" ada tombol untuk mencoba alur pengguna baru (Bima Saputra → `/lengkapi-data`).
+  dan di kotak "Akun contoh" ada tombol untuk mencoba alur pengguna baru (Bima Saputra → `/lengkapi-data`).
   Cara mengaktifkan Firebase ada di komentar `src/auth/firebase.js`. File `.env.local` jangan di-commit.
 
   ```
