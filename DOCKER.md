@@ -43,6 +43,7 @@ docker compose logs tunnel
 
 - Alamatnya acak dan **berganti setiap kali perintah pertama dijalankan**.
 - Website tetap berjalan di laptop ini: laptop harus menyala dan terhubung internet.
+- Scan QR check-in dari HP hanya bisa lewat alamat ini. Browser menolak kamera di alamat IP WiFi (http).
 - Siapa pun yang tahu alamatnya bisa membuka website dan masuk dengan akun contoh. phpMyAdmin tidak ikut dibuka.
 
 Matikan setelah demo: `docker compose stop tunnel`

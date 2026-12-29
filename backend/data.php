@@ -90,7 +90,7 @@ function bacaAdmin(): array
 {
     $queue = array_map(fn ($r) => [
         'id' => (string) $r['id_antrean'], 'poli' => $r['kode'], 'number' => (int) $r['no_antrean'],
-        'name' => $r['nama'], 'nik' => $r['nik'],
+        'name' => $r['nama'], 'nik' => $r['nik'], 'code' => $r['kode_booking'],
         'source' => $r['sumber'] === 'walk_in' ? 'walk-in' : 'online', 'checkedIn' => $r['status'] === 'check_in',
         'takenAt' => $r['jam'], 'status' => statusAdmin($r['status']), 'recalls' => (int) $r['jumlah_panggil'],
         'hasRecord' => (bool) $r['ada_rekam'],

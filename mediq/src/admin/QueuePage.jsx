@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import StatusChip from '../components/StatusChip.jsx';
 import Dialog from './Dialog.jsx';
 import RecordDialog from './RecordDialog.jsx';
+import ScanDialog from './ScanDialog.jsx';
 import WalkinDialog from './WalkinDialog.jsx';
 import { fmtSlot, ticket, todayKey, useAdmin } from './AdminStore.jsx';
 import { STATUS_LABEL } from '../lib/queueDemo.js';
@@ -21,6 +22,7 @@ export default function QueuePage() {
   const [poli, setPoli] = useState('A');
   const [filter, setFilter] = useState('semua');
   const [walkinOpen, setWalkinOpen] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
   const [cancelId, setCancelId] = useState(null);
   const [recordId, setRecordId] = useState(null);
   const [message, setMessage] = useState('');
@@ -59,9 +61,12 @@ export default function QueuePage() {
           <h1>Manajemen antrean</h1>
           <p>Panggil, ulang, atau lewati nomor antrean per poli.</p>
         </div>
-        <button type="button" className="btn btn--primary" onClick={() => setWalkinOpen(true)}>
-          Daftarkan walk-in
-        </button>
+        <div className="q-head-actions">
+          <button type="button" className="btn btn--outline" onClick={() => setScanOpen(true)}>Scan QR</button>
+          <button type="button" className="btn btn--primary" onClick={() => setWalkinOpen(true)}>
+            Daftarkan walk-in
+          </button>
+        </div>
       </header>
 
       <div className="adm-tabs" role="tablist" aria-label="Pilih poli">
@@ -273,6 +278,12 @@ export default function QueuePage() {
           setFilter('semua');
           setMessage(`${label} untuk ${name} ditambahkan ke antrean.`);
         }}
+      />
+
+      <ScanDialog
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onCheckedIn={(p) => { setPoli(p); setFilter('semua'); }}
       />
 
       {recordTarget && (

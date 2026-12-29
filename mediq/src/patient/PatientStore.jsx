@@ -119,7 +119,7 @@ function DemoPatientProvider({ children }) {
       key: `${date}-${ticketId(poli, number)}`,
       id: ticketId(poli, number),
       number,
-      code: bookingCode(date, number),
+      code: bookingCode(date, poli, number),
       status: 'checkin',
       createdAt: new Date().toISOString(),
     };

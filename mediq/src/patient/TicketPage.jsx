@@ -99,7 +99,7 @@ export default function TicketPage() {
                 <span className="pt-callout__icon"><Icon name="info" /></span>
                 <div>
                   <p className="pt-callout__title">Check-in di loket</p>
-                  <p>Tunjukkan tiket ini di loket pendaftaran saat tiba, supaya petugas mencatat kamu sudah datang.</p>
+                  <p>Tunjukkan QR ini di loket pendaftaran saat tiba. Petugas memindainya untuk mencatat kamu sudah datang.</p>
                 </div>
               </div>}
 

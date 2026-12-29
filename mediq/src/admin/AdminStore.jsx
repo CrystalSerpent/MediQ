@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, useReducer } from 'react';
 import {
-  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, fmtSlot, nowDate,
+  DAYS, DEFAULT_QUOTA, DOCTORS, INITIAL_HISTORY, INITIAL_QUEUE, INITIAL_QUOTA, INITIAL_SCHEDULE, POLI, STAFF_NAME, bookingCode, fmtSlot, localISO, nowDate,
 } from './data.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { API, api } from '../server/api.js';
@@ -92,7 +92,7 @@ function reducer(state, action) {
       const takenAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       return {
         ...state,
-        queue: [...queue, { id: `${poli}-${number}`, poli, number, name, nik, source: 'walk-in', checkedIn: true, takenAt, status: 'menunggu', recalls: 0 }],
+        queue: [...queue, { id: `${poli}-${number}`, poli, number, code: bookingCode(localISO(), poli, number), name, nik, source: 'walk-in', checkedIn: true, takenAt, status: 'menunggu', recalls: 0 }],
       };
     }
     case 'UPDATE_SCHEDULE': {
@@ -175,6 +175,7 @@ function reducer(state, action) {
 }
 
 const initialState = () => ({
+  today: localISO(),
   poli: POLI,
   doctors: DOCTORS,
   queue: INITIAL_QUEUE,

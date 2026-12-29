@@ -1,7 +1,7 @@
 // Data portal pasien. Poli, dokter, jadwal, dan kuota memakai sumber yang sama
 // dengan admin (admin/data.js): MySQL lewat API, atau data contoh.
 import {
-  DAYS, DOCTORS, INITIAL_QUOTA, INITIAL_QUEUE, INITIAL_SCHEDULE, POLI, USAGE, fmtSlot, nowDate,
+  DAYS, DOCTORS, INITIAL_QUOTA, INITIAL_QUEUE, INITIAL_SCHEDULE, POLI, USAGE, bookingCode, fmtSlot, nowDate,
 } from '../admin/data.js';
 
 export { POLI, DOCTORS, fmtSlot };
@@ -90,7 +90,7 @@ export const BOOKING_STATUS = {
 export const pad = (n) => String(n).padStart(3, '0');
 // `id` = nomor antrean yang dilihat pasien (bisa sama di hari berbeda); `key` unik untuk alamat halaman.
 export const ticketId = (code, number) => `${code}-${pad(number)}`;
-export const bookingCode = (iso, number) => `MQ-${iso.replace(/-/g, '')}-${String(number).padStart(4, '0')}`;
+export { bookingCode };
 
 // Semua nomor di poli & tanggal antrean ini: [{ number, status, checkedIn }], urut nomor.
 // Dari server ikut di `booking.line` (null bila tidak perlu ditampilkan).
@@ -143,7 +143,7 @@ export function seedFor(user) {
     patientName: user.name,
     type: 'Umum',
     complaint: '',
-    code: bookingCode(iso, number),
+    code: bookingCode(iso, code, number),
     createdAt: `${iso}T07:00:00`,
     ...extra,
   });

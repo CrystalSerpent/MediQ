@@ -1,3 +1,10 @@
+/* Di HP kedua tombol berbagi satu baris */
+.q-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 479px) {
+  .q-head-actions { width: 100%; }
+  .q-head-actions .btn { flex: 1 1 auto; padding: 0 14px; }
+}
+
 /* ---------- Panel "Sedang dipanggil" + angka ringkas ---------- */
 .q-top {
   display: grid;

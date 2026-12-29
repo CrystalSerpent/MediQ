@@ -72,6 +72,10 @@ const NAMES = [
   'Hadi Purwanto', 'Intan Maharani', 'Kevin Wijaya', 'Lusi Marlina', 'Mulyadi', 'Novi Anjani', 'Oki Pratama', 'Sari Indah',
 ];
 
+// Isi QR di tiket; formatnya sama dengan buatAntrean() di backend/aksi.php.
+export const bookingCode = (iso, poli, number) => `MQ-${iso.replace(/-/g, '')}-${poli}${String(number).padStart(3, '0')}`;
+export const localISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 function buildPoliQueue(code, total, statusOf, startIndex) {
   const entries = [];
   for (let n = 1; n <= total; n += 1) {
@@ -84,6 +88,7 @@ function buildPoliQueue(code, total, statusOf, startIndex) {
       poli: code,
       number: n,
       name: NAMES[i % NAMES.length],
+      code: bookingCode(localISO(), code, n),
       nik: `3471${String(100000000000 + i * 7919).slice(0, 12)}`,
       source: n % 4 === 0 ? 'walk-in' : 'online',
       checkedIn: n % 4 === 0, // walk-in sudah di klinik
