@@ -27,8 +27,9 @@ Pasien harus menunggu di klinik tanpa kepastian berapa lama mereka akan menunggu
 | Aktor | Peran dalam sistem |
 |---|---|
 | **Pasien** | Mengambil nomor antrian online, memantau status antrian dari HP, dan melihat riwayat rekam medis kunjungan sebelumnya. |
-| **Petugas / Admin Klinik** | Mendaftarkan pasien walk-in, serta memanggil, mengulang, atau melewati nomor antrian per poli. |
-| **Dokter** | Mencatat diagnosis dan resep setelah memeriksa pasien, serta melihat riwayat kunjungan pasien sebelumnya. |
+| **Petugas** | Mendaftarkan pasien walk-in, melakukan check-in, memanggil, mengulang, atau melewati nomor antrian per poli, serta mencatat diagnosis dan resep dari dokter. |
+| **Admin Klinik** | Melakukan semua tugas petugas, ditambah mengelola jadwal, kuota, dokter, poli, dan akun staf. |
+| **Dokter** *(tidak login)* | Memeriksa pasien. Diagnosis dan resepnya dicatat ke sistem oleh petugas. |
 | **Layar TV Ruang Tunggu** *(aktor sistem)* | Menampilkan nomor yang sedang dipanggil dan ruang tujuannya secara otomatis. |
 
 ---
@@ -38,14 +39,14 @@ Pasien harus menunggu di klinik tanpa kepastian berapa lama mereka akan menunggu
 
 ### Langkah-langkah
 
-1. **Ambil antrian.** Pasien memilih poli, tanggal, serta dokter dan jam praktik, lalu mengisi data diri. Sistem menolak pendaftaran jika kuota habis, dokter libur, atau pasien sudah memiliki antrian aktif di hari yang sama.
+1. **Ambil antrian.** Pasien masuk dan mengisi data diri satu kali, lalu memilih tanggal dan poli. Dokter dan jam praktiknya mengikuti jadwal poli di tanggal itu. Sistem menolak pendaftaran jika kuota habis, dokter libur, atau pasien sudah memiliki antrian aktif di hari yang sama.
 2. **Terima tiket.** Pasien mendapat nomor antrian (mis. `A-015`) beserta detail poli, dokter, dan jadwal.
-3. **Pantau antrian.** Pasien melihat nomor yang sedang dipanggil, sisa antrian di depannya, dan estimasi waktu tunggu dari HP, sehingga bisa datang mendekati gilirannya.
+3. **Pantau antrian.** Pasien melihat nomor yang sedang dipanggil, sisa antrian di depannya, dan estimasi waktu tunggu dari HP, sehingga bisa datang mendekati gilirannya. Setelah tiba, pasien check-in di loket dengan QR di tiketnya.
 4. **Pasien walk-in.** Pasien yang datang tanpa daftar online didaftarkan petugas ke antrian yang sama.
 5. **Pemanggilan.** Petugas menekan *Panggil Berikutnya*. Nomor yang dipanggil tampil di layar TV ruang tunggu dan di HP pasien.
 6. **Pasien tidak hadir.** Jika pasien tidak muncul, petugas menekan *Panggil Ulang*. Jika tetap tidak hadir, petugas menekan *Lewati* dan lanjut ke nomor berikutnya. Nomor yang dilewati masih dapat dipanggil kembali oleh petugas saat pasien datang.
-7. **Pemeriksaan & rekam medis.** Dokter memeriksa pasien, sambil dapat melihat riwayat kunjungan sebelumnya, lalu mencatat diagnosis dan resep. Setelah itu antrian ditandai *Selesai*.
-8. **Riwayat pasien.** Pasien dapat melihat riwayat resep, catatan diagnosis, dan rekam medis kunjungan sebelumnya. Karena data ini sensitif, akses hanya untuk pasien yang bersangkutan dan dokter, setelah login.
+7. **Pemeriksaan & rekam medis.** Dokter memeriksa pasien. Petugas mencatat diagnosis dan resep dari dokter, dan dapat membuka riwayat kunjungan sebelumnya bila diperlukan. Setelah itu antrian ditandai *Selesai*.
+8. **Riwayat pasien.** Pasien dapat melihat riwayat resep, catatan diagnosis, dan rekam medis kunjungan sebelumnya. Karena data ini sensitif, akses hanya untuk pasien yang bersangkutan dan petugas klinik, setelah login.
 
 ### Status antrian
 
@@ -55,7 +56,7 @@ Pasien harus menunggu di klinik tanpa kepastian berapa lama mereka akan menunggu
 | Dipanggil | Nomor sedang dipanggil atau pasien sedang dilayani |
 | Dilewati | Pasien tidak hadir saat dipanggil; dapat dipanggil kembali oleh petugas |
 | Selesai | Pelayanan selesai |
-| Batal | Dibatalkan oleh pasien |
+| Batal | Dibatalkan oleh pasien atau klinik |
 
 ---
 
@@ -63,11 +64,11 @@ Pasien harus menunggu di klinik tanpa kepastian berapa lama mereka akan menunggu
 
 | No | Fitur (pekerjaan pengguna) | Aktor & masalah yang dijawab | Prioritas |
 |---|---|---|---|
-| 1 | Mengambil nomor antrian dengan memilih poli, dokter, dan jadwal | Pasien; antre lama di klinik | Must-have |
+| 1 | Mengambil nomor antrian dengan memilih tanggal dan poli sesuai jadwal dokter | Pasien; antre lama di klinik | Must-have |
 | 2 | Memantau nomor yang sedang dipanggil dan sisa antrian dari HP | Pasien; tidak tahu kapan gilirannya | Must-have |
 | 3 | Memanggil, mengulang, atau melewati nomor antrian per poli | Petugas; pemanggilan masih manual | Must-have |
 | 4 | Mendaftarkan pasien yang datang langsung ke antrian yang sama | Petugas; pasien walk-in | Must-have |
-| 5 | Melihat riwayat resep, catatan diagnosis, atau rekam medis kunjungan sebelumnya | Pasien & Dokter | Must-have |
+| 5 | Melihat riwayat resep, catatan diagnosis, atau rekam medis kunjungan sebelumnya | Pasien & Petugas | Must-have |
 
 
 ## 5. Anggota Kelompok
@@ -109,8 +110,8 @@ Akun contoh, volume, alamat internet, dan langkah demo ada di [DOCKER.md](DOCKER
 
 ### Status prototipe
 
-- **Sudah berjalan:** daftar antrean online, tiket dan status antrean, pemanggilan per poli, pasien walk-in, jadwal dan kuota dokter, rekam medis dan resep, layar TV ruang tunggu (`/tv`), serta data klinik.
-- **Belum dibuat:** login Google sungguhan (masih akun demo).
+- **Sudah berjalan:** daftar antrean online, tiket dan status antrean, check-in dengan scan QR, pemanggilan per poli, pasien walk-in, jadwal dan kuota dokter, rekam medis dan resep, layar TV ruang tunggu (`/tv`), serta data klinik.
+- **Belum diaktifkan:** login dengan akun Google asli. Kodenya sudah ada, tetapi butuh konfigurasi Firebase (lihat [DOCKER.md](DOCKER.md)). Sementara ini memakai akun contoh.
 
 ---
 
