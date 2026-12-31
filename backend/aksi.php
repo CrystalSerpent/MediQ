@@ -41,6 +41,15 @@ function buatAntrean(string $kode, string $tanggal, int $idPasien, string $sumbe
     return ['key' => $tanggal . '-' . tiket($kode, $no), 'id' => tiket($kode, $no)];
 }
 
+function kedaluwarsaAntrean(): void
+{
+    q("UPDATE antrean
+       SET status = 'hangus',
+           alasan_batal = COALESCE(alasan_batal, 'Kedaluwarsa (melewati tanggal praktik)')
+       WHERE tanggal < CURDATE()
+         AND status IN ('menunggu', 'check_in', 'dipanggil', 'dilewati')");
+}
+
 /* ------------------------------------------------------------------ Admin */
 
 // → nomor tiket untuk ADD_WALKIN, selain itu null.
@@ -51,6 +60,7 @@ function aksiAdmin(array $isi, array $staf): ?string
     if (in_array($jenis, $khususAdmin, true) && $staf['role'] !== 'admin_klinik') {
         throw new Galat(403, 'AKSES_DITOLAK', 'Menu ini khusus admin klinik.');
     }
+    kedaluwarsaAntrean();
     $kode = is_string($isi['poli'] ?? null) ? $isi['poli'] : '';
     $id = (int) ($isi['id'] ?? 0);
     return transaksi(function () use ($jenis, $isi, $staf, $kode, $id): ?string {
