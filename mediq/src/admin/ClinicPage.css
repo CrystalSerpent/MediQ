@@ -2,6 +2,7 @@
 .cl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cl-filter { min-width: 180px; }
 .cl-filter select { min-height: 40px; }
+.cl-search { flex: 0 1 280px; }
 
 .cl-name { display: block; font-weight: 700; }
 .cl-sub { display: block; color: var(--adm-muted); font-size: 13px; font-weight: 400; }

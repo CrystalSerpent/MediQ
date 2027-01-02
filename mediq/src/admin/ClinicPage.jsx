@@ -6,11 +6,12 @@ import { todayKey, useAdmin } from './AdminStore.jsx';
 import { DAYS } from './data.js';
 import { ROLE_LABEL, useAuth } from '../auth/AuthContext.jsx';
 import { addStaff, listStaff, resetStaffPassword, setStaffActive } from '../auth/staff.js';
+import { PATIENT_LIMIT, listPatients, setPatientActive } from '../auth/patients.js';
 import { API } from '../server/api.js';
 import ServerErrorDialog from '../server/ServerErrorDialog.jsx';
 import './ClinicPage.css';
 
-// Data klinik (khusus admin klinik): dokter, poli, dan akun staf.
+// Data klinik (khusus admin klinik): dokter, poli, akun staf, dan akun pasien.
 // Tidak ada hapus permanen: dokter/poli/staf yang sudah punya riwayat hanya
 // dinonaktifkan, supaya riwayat antrean & rekam medis tetap utuh.
 
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'dokter', label: 'Dokter' },
   { key: 'poli', label: 'Poli' },
   { key: 'staf', label: 'Akun staf' },
+  { key: 'pasien', label: 'Akun pasien' },
 ];
 
 const ROLES = ['petugas', 'admin_klinik'];
@@ -663,6 +665,110 @@ function StaffTab({ onMessage }) {
   );
 }
 
+/* ------------------------------------------------------------ Akun pasien */
+
+// Pasien mendaftar sendiri dengan Google, jadi di sini tidak ada tambah akun atau reset kata sandi.
+function PatientStatusDialog({ patient, onClose, onSaved, onError }) {
+  if (!patient) return <Dialog open={false} onClose={onClose} />;
+  const turningOff = patient.active;
+  const save = async () => {
+    try {
+      await setPatientActive(patient.id, !turningOff);
+    } catch (error) { onClose(); onError(error.message); return; }
+    onSaved(turningOff ? `Akun ${patient.name} dinonaktifkan.` : `Akun ${patient.name} aktif kembali.`);
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      onSubmit={save}
+      title={turningOff ? `Nonaktifkan akun ${patient.name}?` : `Aktifkan akun ${patient.name}?`}
+      description={turningOff
+        ? 'Pasien ini langsung keluar dan tidak bisa masuk sampai akunnya diaktifkan. Antrean dan rekam medisnya tetap tersimpan.'
+        : 'Pasien ini bisa masuk lagi dengan akun Google yang sama. Cocokkan dulu KTP-nya dengan nama di akun.'}
+      footer={foot(onClose, turningOff ? 'Nonaktifkan' : 'Aktifkan', turningOff)}
+    />
+  );
+}
+
+function PatientTab({ onMessage }) {
+  const [search, setSearch] = useState('');
+  const [list, setList] = useState(null);
+  const [error, setError] = useState('');
+  const [toggle, setToggle] = useState(null);
+  const [version, setVersion] = useState(0);
+
+  // Dicari setelah berhenti mengetik; balasan untuk kata kunci lama diabaikan.
+  useEffect(() => {
+    let current = true;
+    const t = setTimeout(() => {
+      listPatients(search).then((rows) => { if (current) setList(rows); }).catch((e) => { if (current) setError(e.message); });
+    }, search ? 300 : 0);
+    return () => { current = false; clearTimeout(t); };
+  }, [search, version]);
+
+  const full = list?.length === PATIENT_LIMIT;
+  return (
+    <section className="adm-panel">
+      <div className="adm-panel__head">
+        <h2 role="status">{list ? `${list.length} akun pasien${full ? ' terbaru' : search.trim() ? ' ditemukan' : ''}` : 'Akun pasien'}</h2>
+        <div className="field cl-search">
+          <label htmlFor="cari-pasien" className="visually-hidden">Cari nama atau email pasien</label>
+          <input id="cari-pasien" type="text" autoComplete="off" placeholder="Cari nama atau email" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      </div>
+      {!list && <p className="adm-empty">Memuat akun pasien…</p>}
+      {list?.length === 0 && (
+        <p className="adm-empty">{search.trim() ? `Tidak ada akun dengan nama atau email "${search.trim()}".` : 'Belum ada akun pasien.'}</p>
+      )}
+      {list?.length > 0 && (
+        <div className="adm-table-wrap">
+          <table className="adm-table cl-table">
+            <caption className="visually-hidden">Daftar akun pasien</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nama</th>
+                <th scope="col">Nomor HP</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span className="visually-hidden">Aksi</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((p) => (
+                <tr key={p.id} className={p.active ? undefined : 'is-inactive'}>
+                  <th scope="row">
+                    <span className="cl-name">{p.name}</span>
+                    <span className="cl-sub">{p.email}</span>
+                  </th>
+                  <td>{p.phone || 'Belum diisi'}</td>
+                  <td><StatusChip tone={p.active ? 'ok' : 'off'}>{p.active ? 'Aktif' : 'Nonaktif'}</StatusChip></td>
+                  <td className="actions">
+                    <button type="button" className={`btn btn--quiet ${p.active ? 'btn--danger-text' : ''}`} onClick={() => setToggle(p)}>
+                      {p.active ? 'Nonaktifkan' : 'Aktifkan'}<span className="visually-hidden"> {p.name}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="cl-foot">
+        {full
+          ? `Hanya ${PATIENT_LIMIT} akun terbaru yang ditampilkan. Cari nama atau email untuk menemukan yang lain.`
+          : 'Hanya pasien yang punya akun. Pasien walk-in tanpa akun tidak ada di daftar ini.'}
+      </p>
+      <PatientStatusDialog
+        patient={toggle}
+        onClose={() => setToggle(null)}
+        onError={setError}
+        onSaved={(t) => { setToggle(null); setVersion((v) => v + 1); onMessage(t); }}
+      />
+      <ServerErrorDialog message={error} onClose={() => setError('')} />
+    </section>
+  );
+}
+
 /* -------------------------------------------------------------- Halaman */
 
 export default function ClinicPage() {
@@ -694,7 +800,7 @@ export default function ClinicPage() {
       <header className="adm-head">
         <div>
           <h1>Data klinik</h1>
-          <p>Kelola dokter, poli, dan akun staf. Data yang sudah dipakai tidak dihapus, hanya dinonaktifkan.</p>
+          <p>Kelola dokter, poli, akun staf, dan akun pasien. Data yang sudah dipakai tidak dihapus, hanya dinonaktifkan.</p>
         </div>
       </header>
 
@@ -720,6 +826,7 @@ export default function ClinicPage() {
         {tab === 'dokter' && <DoctorTab onMessage={setMessage} />}
         {tab === 'poli' && <PoliTab onMessage={setMessage} />}
         {tab === 'staf' && <StaffTab onMessage={setMessage} />}
+        {tab === 'pasien' && <PatientTab onMessage={setMessage} />}
       </div>
 
       <p className="adm-toast" role="status" aria-live="polite">{message}</p>
