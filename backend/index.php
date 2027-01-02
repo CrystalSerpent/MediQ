@@ -128,6 +128,7 @@ function jalankan(string $rute, array $isi): mixed
             return masukStaf($isi);
         case 'GET /api/admin':
             staf();
+            kedaluwarsaAntrean();
             return bacaAdmin();
         case 'GET /api/admin/rekam':
             staf();
@@ -135,6 +136,13 @@ function jalankan(string $rute, array $isi): mixed
         case 'POST /api/admin/aksi':
             $tiket = aksiAdmin($isi, staf());
             return [...bacaAdmin(), 'ticket' => $tiket];
+        case 'GET /api/admin/pasien':
+            staf(true);
+            return daftarPasien((string) ($_GET['cari'] ?? ''));
+        case 'POST /api/admin/pasien/status':
+            staf(true);
+            statusPasien($isi);
+            return ['ok' => true];
         case 'GET /api/staf':
             staf(true);
             return daftarStaf();
@@ -151,7 +159,9 @@ function jalankan(string $rute, array $isi): mixed
         case 'POST /api/pasien/masuk':
             return masukPasien($isi);
         case 'GET /api/pasien':
-            return bacaPasien(pasien());
+            $id = pasien();
+            kedaluwarsaAntrean();
+            return bacaPasien($id);
         case 'POST /api/pasien/aksi':
             $id = pasien();
             $booking = aksiPasien($isi, $id);

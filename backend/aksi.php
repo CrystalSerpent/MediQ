@@ -41,6 +41,19 @@ function buatAntrean(string $kode, string $tanggal, int $idPasien, string $sumbe
     return ['key' => $tanggal . '-' . tiket($kode, $no), 'id' => tiket($kode, $no)];
 }
 
+// Antrean yang sudah lewat hari (tanggal < CURDATE()) dirapikan agar tidak tetap aktif.
+function kedaluwarsaAntrean(): void
+{
+    transaksi(function (): void {
+        q("UPDATE antrean
+           SET status = 'hangus', alasan_batal = 'Tidak hadir sampai hari kunjungan berakhir'
+           WHERE tanggal < CURDATE() AND status IN ('menunggu', 'check_in', 'dilewati')");
+        q("UPDATE antrean
+           SET status = 'selesai', waktu_selesai = COALESCE(waktu_selesai, CONCAT(tanggal, ' 23:59:59'))
+           WHERE tanggal < CURDATE() AND status = 'dipanggil'");
+    });
+}
+
 /* ------------------------------------------------------------------ Admin */
 
 // → nomor tiket untuk ADD_WALKIN, selain itu null.
@@ -51,6 +64,7 @@ function aksiAdmin(array $isi, array $staf): ?string
     if (in_array($jenis, $khususAdmin, true) && $staf['role'] !== 'admin_klinik') {
         throw new Galat(403, 'AKSES_DITOLAK', 'Menu ini khusus admin klinik.');
     }
+    kedaluwarsaAntrean();
     $kode = is_string($isi['poli'] ?? null) ? $isi['poli'] : '';
     $id = (int) ($isi['id'] ?? 0);
     return transaksi(function () use ($jenis, $isi, $staf, $kode, $id): ?string {
@@ -315,6 +329,42 @@ function ubahPoli(array $isi): void
         return;
     }
     q('UPDATE poli SET nama_poli = ?, ruang = ?, deskripsi = ? WHERE id_poli = ?', [teks($ubah, 'name', 50, 3), teks($ubah, 'room', 30, 1), teks($ubah, 'desc', 200) ?: null, $id]);
+}
+
+/* ----------------------------------------------------------- Akun pasien */
+
+function daftarPasien(string $cari): array
+{
+    $cari = trim($cari);
+    $sql = "SELECT u.id_user, u.nama, u.email, u.status_aktif, p.no_hp
+            FROM pengguna u
+            LEFT JOIN pasien p ON p.id_user = u.id_user
+            WHERE u.role = 'pasien' AND u.deleted_at IS NULL";
+    $nilai = [];
+    if ($cari !== '') {
+        $pola = '%' . $cari . '%';
+        $sql .= " AND (u.nama LIKE ? OR u.email LIKE ?)";
+        $nilai[] = $pola;
+        $nilai[] = $pola;
+    }
+    $sql .= " ORDER BY u.id_user DESC LIMIT 50";
+    return array_map(fn ($u) => [
+        'id' => (string) $u['id_user'],
+        'name' => $u['nama'],
+        'email' => $u['email'],
+        'phone' => $u['no_hp'] ?? '',
+        'active' => (bool) $u['status_aktif'],
+    ], semua($sql, $nilai));
+}
+
+function statusPasien(array $isi): void
+{
+    $id = (int) ($isi['id'] ?? 0);
+    if ($id <= 0) throw new Galat(422, 'ID_TIDAK_VALID', 'ID pasien tidak valid.');
+    $ada = nilai("SELECT 1 FROM pengguna WHERE id_user = ? AND role = 'pasien' AND deleted_at IS NULL", [$id]);
+    if (!$ada) throw new Galat(404, 'AKUN_TIDAK_ADA', 'Akun pasien tidak ditemukan.');
+    $aktif = empty($isi['active']) ? 0 : 1;
+    q("UPDATE pengguna SET status_aktif = ? WHERE id_user = ? AND role = 'pasien' AND deleted_at IS NULL", [$aktif, $id]);
 }
 
 /* ------------------------------------------------------------- Akun staf */
