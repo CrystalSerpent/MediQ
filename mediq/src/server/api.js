@@ -20,17 +20,22 @@ export const onDown = (fn) => { downListeners.add(fn); return () => downListener
 export async function api(path, body, retried = false) {
   let res;
   let data = null;
-  try {
+try {
     res = await fetch(`/api${path}`, {
       method: body ? 'POST' : 'GET',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       signal: AbortSignal.timeout(10000),
     });
-    data = await res.json();
   } catch {
     const error = new ApiError('SERVER_MATI', 'Website tidak bisa terhubung ke server.');
     downListeners.forEach((fn) => fn(error));
+    throw error;
+  }
+  try {
+    data = await res.json();
+  } catch {
+    const error = new ApiError('RESPON_TIDAK_VALID', 'Respons server tidak valid.', res.status);
     throw error;
   }
   if (res.ok) return data;
